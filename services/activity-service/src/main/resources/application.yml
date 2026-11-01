@@ -1,0 +1,18 @@
+server:
+  port: ${SERVER_PORT:8092}
+spring:
+  application:
+    name: activity-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/activities_db}
+    username: ${DB_USER:activity_app}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,175 @@
+Week06 | 2412190325 施晨煜 | 2026-11-02 00:24:54 +0800
+$ docker compose config --quiet
+$ docker compose up -d --build
+ Image scy-registration:week06 Building 
+ Image scy-member:week06 Building 
+ Image scy-activity:week06 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.98kB done
+#1 DONE 0.0s
+
+#2 [member-service internal] load build definition from Dockerfile
+#2 transferring dockerfile: 708B done
+#2 DONE 0.0s
+
+#3 [activity-service internal] load build definition from Dockerfile
+#3 transferring dockerfile: 710B done
+#3 DONE 0.0s
+
+#4 [registration-service internal] load build definition from Dockerfile
+#4 transferring dockerfile: 714B done
+#4 DONE 0.0s
+
+#5 [activity-service internal] load metadata for docker.io/library/eclipse-temurin:25.0.4.1_1-jre
+#5 DONE 0.0s
+
+#6 [member-service internal] load metadata for docker.io/library/maven:3.9.16-eclipse-temurin-25
+#6 DONE 0.0s
+
+#7 [registration-service internal] load .dockerignore
+#7 transferring context: 98B done
+#7 DONE 0.0s
+
+#8 [member-service internal] load .dockerignore
+#8 transferring context: 98B done
+#8 DONE 0.0s
+
+#9 [activity-service internal] load .dockerignore
+#9 transferring context: 98B done
+#9 DONE 0.0s
+
+#10 [registration-service stage-1 1/3] FROM docker.io/library/eclipse-temurin:25.0.4.1_1-jre@sha256:dbb43d81099eec91e0800226ed2296d03146ee7857165b95112372ad0d67e87f
+#10 resolve docker.io/library/eclipse-temurin:25.0.4.1_1-jre@sha256:dbb43d81099eec91e0800226ed2296d03146ee7857165b95112372ad0d67e87f 0.0s done
+#10 DONE 0.0s
+
+#11 [registration-service build 1/6] FROM docker.io/library/maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+#11 resolve docker.io/library/maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 0.0s done
+#11 DONE 0.0s
+
+#12 [member-service internal] load build context
+#12 transferring context: 1.85kB done
+#12 DONE 0.0s
+
+#13 [activity-service internal] load build context
+#13 transferring context: 2.07kB done
+#13 DONE 0.0s
+
+#14 [registration-service internal] load build context
+#14 transferring context: 2.30kB done
+#14 DONE 0.0s
+
+#15 [member-service build 4/6] COPY src ./src
+#15 CACHED
+
+#16 [member-service build 5/6] COPY maven-settings.xml /build/maven-settings.xml
+#16 CACHED
+
+#17 [member-service build 3/6] COPY pom.xml ./
+#17 CACHED
+
+#18 [member-service build 6/6] RUN --mount=type=cache,target=/root/.m2,sharing=locked if [ "true" = "true" ]; then sed -i 's/<active>false<\/active>/<active>true<\/active>/' /build/maven-settings.xml; fi && mvn -Dhttps.protocols=TLSv1.2 -Djdk.tls.client.protocols=TLSv1.2 -s /build/maven-settings.xml -U -B -ntp clean package
+#18 CACHED
+
+#19 [member-service stage-1 3/3] COPY --from=build /build/target/member-service-0.0.1-SNAPSHOT.jar app.jar
+#19 CACHED
+
+#20 [activity-service build 6/6] RUN --mount=type=cache,target=/root/.m2,sharing=locked if [ "true" = "true" ]; then sed -i 's/<active>false<\/active>/<active>true<\/active>/' /build/maven-settings.xml; fi && mvn -Dhttps.protocols=TLSv1.2 -Djdk.tls.client.protocols=TLSv1.2 -s /build/maven-settings.xml -U -B -ntp clean package
+#20 CACHED
+
+#21 [activity-service build 5/6] COPY maven-settings.xml /build/maven-settings.xml
+#21 CACHED
+
+#22 [activity-service build 4/6] COPY src ./src
+#22 CACHED
+
+#23 [activity-service build 3/6] COPY pom.xml ./
+#23 CACHED
+
+#24 [activity-service stage-1 2/3] WORKDIR /app
+#24 CACHED
+
+#25 [activity-service build 2/6] WORKDIR /build
+#25 CACHED
+
+#26 [registration-service build 6/6] RUN --mount=type=cache,target=/root/.m2,sharing=locked if [ "true" = "true" ]; then sed -i 's/<active>false<\/active>/<active>true<\/active>/' /build/maven-settings.xml; fi && mvn -Dhttps.protocols=TLSv1.2 -Djdk.tls.client.protocols=TLSv1.2 -s /build/maven-settings.xml -U -B -ntp clean package
+#26 CACHED
+
+#27 [registration-service build 5/6] COPY maven-settings.xml /build/maven-settings.xml
+#27 CACHED
+
+#28 [registration-service build 3/6] COPY pom.xml ./
+#28 CACHED
+
+#29 [registration-service build 4/6] COPY src ./src
+#29 CACHED
+
+#30 [registration-service stage-1 3/3] COPY --from=build /build/target/registration-service-0.0.1-SNAPSHOT.jar app.jar
+#30 CACHED
+
+#31 [activity-service stage-1 3/3] COPY --from=build /build/target/activity-service-0.0.1-SNAPSHOT.jar app.jar
+#31 CACHED
+
+#32 [member-service] exporting to image
+#32 exporting layers done
+#32 exporting manifest sha256:222997625ca61cd7902c881daa616435cb963d3cde54dba7731eaa2414603033 done
+#32 exporting config sha256:887cebe73d8eae3d1c0ecfbc4f38ccf4bec19f0434bef5bebfb965ad07237780 done
+#32 exporting attestation manifest sha256:c73d2216c4044566e7a6cc67fa50a1e39a58d2793a0a5f4bbadb4b62417cfb55 0.0s done
+#32 exporting manifest list sha256:feea19b9f629ccc6e638154ceaeeeaded85e1379345628f69397cdab7a34c14a done
+#32 naming to docker.io/library/scy-member:week06
+#32 naming to docker.io/library/scy-member:week06 done
+#32 unpacking to docker.io/library/scy-member:week06 done
+#32 DONE 0.0s
+
+#33 [registration-service] exporting to image
+#33 exporting layers done
+#33 exporting manifest sha256:8b6231569e6dcaaa81bfcd9b51db254f11e7c29e2b46e7a8d3fb9e8fb4d7fb55 done
+#33 exporting config sha256:c53a4b60cc0f690848a7ca2be025a1ba88b9549862745154143660bf7efbb8cd done
+#33 exporting attestation manifest sha256:2dc16554337d8ae124f4bf687cdf389c2805d2bcd8ecbb0a6bc6c3e1469703fa done
+#33 exporting manifest list sha256:68be815a3f00620dfce8251cbb31995234da1420f4959400a5727cc8ec861147 done
+#33 naming to docker.io/library/scy-registration:week06 done
+#33 unpacking to docker.io/library/scy-registration:week06 done
+#33 DONE 0.0s
+
+#34 [activity-service] exporting to image
+#34 exporting layers done
+#34 exporting manifest sha256:fdc714698df6b7db475cf3056f25115e407dfd4ac5f4e7be6ba11bd66d3c075d done
+#34 exporting config sha256:51826af525729472438a71efd6728355ecd37afefe4e289bb58a37113fea5fe7 done
+#34 exporting attestation manifest sha256:84ec29497fcee65f1e7b3da7a99f8c0b763daaefc0380237dd80a913a29c126a done
+#34 exporting manifest list sha256:eadc7f752b826a0782e371356a47d66940c26383cd6a8acd62dd6be69b91409c done
+#34 naming to docker.io/library/scy-activity:week06 done
+#34 unpacking to docker.io/library/scy-activity:week06 done
+#34 DONE 0.0s
+
+#35 [member-service] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [activity-service] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [registration-service] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image scy-registration:week06 Built 
+ Image scy-activity:week06 Built 
+ Image scy-member:week06 Built 
+ Container scy-boardgame-week06-registration-service-1 Running 
+ Container scy-boardgame-week06-mysql-1 Running 
+ Container scy-boardgame-week06-member-service-1 Running 
+ Container scy-boardgame-week06-activity-service-1 Running 
+ Container scy-boardgame-week06-mysql-1 Waiting 
+ Container scy-boardgame-week06-mysql-1 Waiting 
+ Container scy-boardgame-week06-mysql-1 Waiting 
+ Container scy-boardgame-week06-mysql-1 Healthy 
+ Container scy-boardgame-week06-mysql-1 Healthy 
+ Container scy-boardgame-week06-mysql-1 Healthy 
+Waiting for http://127.0.0.1:8091/actuator/health
+Ready: http://127.0.0.1:8091/actuator/health
+Waiting for http://127.0.0.1:8092/actuator/health
+Ready: http://127.0.0.1:8092/actuator/health
+Waiting for http://127.0.0.1:8093/actuator/health
+Ready: http://127.0.0.1:8093/actuator/health
+$ docker compose ps
+NAME                                          IMAGE                                                                     COMMAND                   SERVICE                CREATED          STATUS                    PORTS
+scy-boardgame-week06-activity-service-1       sha256:c40994c3a3c24fdabcaf924341efe27d8808522a52728d53c017090e15145778   "java -jar /app/app.…"   activity-service       50 seconds ago   Up 43 seconds             127.0.0.1:8092->8092/tcp
+scy-boardgame-week06-member-service-1         sha256:359ffa2e1391231a750cb16c30dac51cb5bebbb55ae098ec630ae4c3dfcda12a   "java -jar /app/app.…"   member-service         50 seconds ago   Up 43 seconds             127.0.0.1:8091->8091/tcp
+scy-boardgame-week06-mysql-1                  mysql:8.4.11                                                              "docker-entrypoint.s…"   mysql                  50 seconds ago   Up 48 seconds (healthy)   3306/tcp, 33060/tcp
+scy-boardgame-week06-registration-service-1   sha256:9e5922aa060e7194d82a2561e8f0c1ae4723f4e452338821040b15dc94900f26   "java -jar /app/app.…"   registration-service   50 seconds ago   Up 43 seconds             127.0.0.1:8093->8093/tcp

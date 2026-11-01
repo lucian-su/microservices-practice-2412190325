@@ -1,0 +1,19 @@
+Week06 | 2412190325 施晨煜 | 2026-11-02 00:27:39 +0800
+Waiting for http://127.0.0.1:8091/actuator/health
+Ready: http://127.0.0.1:8091/actuator/health
+
+GET http://127.0.0.1:8091/actuator/health
+HTTP 200
+{"groups":["liveness","readiness"],"status":"UP"}
+Waiting for http://127.0.0.1:8092/actuator/health
+Ready: http://127.0.0.1:8092/actuator/health
+
+GET http://127.0.0.1:8092/actuator/health
+HTTP 200
+{"groups":["liveness","readiness"],"status":"UP"}
+Waiting for http://127.0.0.1:8093/actuator/health
+Ready: http://127.0.0.1:8093/actuator/health
+
+GET http://127.0.0.1:8093/actuator/health
+HTTP 200
+{"groups":["liveness","readiness"],"status":"UP"}

@@ -1,0 +1,10 @@
+name: scy-course-week06
+services:
+  catalog-service:
+    image: scy-catalog:week06
+    build:
+      context: ./catalog-service
+    ports:
+    - 127.0.0.1:8192:8192
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m

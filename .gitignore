@@ -7,3 +7,6 @@
 .week05-state.json
 .week05-verified.json
 __pycache__/
+
+.week06-*.json
+**/target/

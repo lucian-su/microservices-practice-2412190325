@@ -1,0 +1,38 @@
+Week06 | 2412190325 施晨煜 | 2026-11-02 00:27:40 +0800
+
+GET http://127.0.0.1:8093/api/registrations
+HTTP 200
+[{"id":1,"memberId":1,"activityId":1,"reservationId":1,"registeredAt":"2026-11-02T00:27:40"}]
+
+GET http://127.0.0.1:8092/api/activities/1
+HTTP 200
+{"id":1,"name":"Week06桌游之夜","location":"学生活动中心","startsAt":"2099-10-26T19:00:00","capacity":3,"reserved":1}
+
+POST http://127.0.0.1:8091/api/members
+Request: {"memberNo": "fail1793550459305398000", "name": "故障验证成员"}
+HTTP 201
+{"id":2,"memberNo":"fail1793550459305398000","name":"故障验证成员","active":true}
+$ docker compose stop member-service
+ Container scy-boardgame-week06-member-service-1 Stopping 
+ Container scy-boardgame-week06-member-service-1 Stopped 
+
+POST http://127.0.0.1:8093/api/registrations
+Request: {"memberId": 2, "activityId": 1}
+HTTP 503
+{"status":503,"message":"成员服务不可用或请求超时，未新增本地报名"}
+
+GET http://127.0.0.1:8093/api/registrations
+HTTP 200
+[{"id":1,"memberId":1,"activityId":1,"reservationId":1,"registeredAt":"2026-11-02T00:27:40"}]
+
+GET http://127.0.0.1:8092/api/activities/1
+HTTP 200
+{"id":1,"name":"Week06桌游之夜","location":"学生活动中心","startsAt":"2099-10-26T19:00:00","capacity":3,"reserved":1}
+UNAVAILABLE PASSED: HTTP 503; registration rows and reserved capacity unchanged.
+$ docker compose start member-service
+ Container scy-boardgame-week06-mysql-1 Waiting 
+ Container scy-boardgame-week06-mysql-1 Healthy 
+ Container scy-boardgame-week06-member-service-1 Starting 
+ Container scy-boardgame-week06-member-service-1 Started 
+Waiting for http://127.0.0.1:8091/actuator/health
+Ready: http://127.0.0.1:8091/actuator/health

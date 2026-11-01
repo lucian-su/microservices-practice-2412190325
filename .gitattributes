@@ -1,2 +1,6 @@
 
 docs/homework/week-05/evidence/*.txt -whitespace
+
+docs/homework/week-06/**/evidence/*.txt -whitespace
+
+**/mvnw.cmd text eol=crlf whitespace=cr-at-eol

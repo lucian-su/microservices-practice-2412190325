@@ -1,0 +1,25 @@
+Week06 | 2412190325 施晨煜 | 2026-11-02 00:27:39 +0800
+
+POST http://127.0.0.1:8091/api/members
+Request: {"memberNo": "scy1793550459305398000", "name": "施晨煜"}
+HTTP 201
+{"id":1,"memberNo":"scy1793550459305398000","name":"施晨煜","active":true}
+
+POST http://127.0.0.1:8092/api/activities
+Request: {"name": "Week06桌游之夜", "location": "学生活动中心", "startsAt": "2099-10-26T19:00:00", "capacity": 3}
+HTTP 201
+{"id":1,"name":"Week06桌游之夜","location":"学生活动中心","startsAt":"2099-10-26T19:00:00","capacity":3,"reserved":0}
+
+POST http://127.0.0.1:8093/api/registrations
+Request: {"memberId": 1, "activityId": 1}
+HTTP 201
+{"id":1,"memberId":1,"activityId":1,"reservationId":1,"registeredAt":"2026-11-02T00:27:40"}
+
+GET http://127.0.0.1:8093/api/registrations/1
+HTTP 200
+{"id":1,"memberId":1,"activityId":1,"reservationId":1,"registeredAt":"2026-11-02T00:27:40"}
+
+GET http://127.0.0.1:8092/api/activities/1
+HTTP 200
+{"id":1,"name":"Week06桌游之夜","location":"学生活动中心","startsAt":"2099-10-26T19:00:00","capacity":3,"reserved":1}
+FLOW PASSED: member validation -> activity reservation -> local registration; reserved=1.

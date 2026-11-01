@@ -1,0 +1,189 @@
+Week06 | 2412190325 施晨煜 | 2026-11-01 23:22:10 +0800
+$ docker compose -f /Users/shi/Desktop/microservices-practice-2412190325/docs/homework/week-06/in-class/compose.yaml up -d --build
+ Image scy-catalog:week06 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 691B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 460B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:25.0.4.1_1-jre
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/maven:3.9.16-eclipse-temurin-25
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 70B done
+#5 DONE 0.0s
+
+#6 [build 1/6] FROM docker.io/library/maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+#6 resolve docker.io/library/maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 done
+#6 DONE 0.0s
+
+#7 [stage-1 1/3] FROM docker.io/library/eclipse-temurin:25.0.4.1_1-jre@sha256:dbb43d81099eec91e0800226ed2296d03146ee7857165b95112372ad0d67e87f
+#7 resolve docker.io/library/eclipse-temurin:25.0.4.1_1-jre@sha256:dbb43d81099eec91e0800226ed2296d03146ee7857165b95112372ad0d67e87f done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 2.36kB done
+#8 DONE 0.0s
+
+#9 [build 3/6] COPY pom.xml ./
+#9 CACHED
+
+#10 [build 2/6] WORKDIR /build
+#10 CACHED
+
+#11 [build 4/6] COPY src ./src
+#11 CACHED
+
+#12 [build 5/6] COPY maven-settings.xml /build/maven-settings.xml
+#12 DONE 0.0s
+
+#13 [build 6/6] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -s /build/maven-settings.xml -U -B -ntp clean package
+#13 0.552 [INFO] Scanning for projects...
+#13 7.959 [INFO] 
+#13 7.959 [INFO] -------------------< com.zjgsu.scy:catalog-service >--------------------
+#13 7.959 [INFO] Building catalog-service 0.1.0-SNAPSHOT
+#13 7.959 [INFO]   from pom.xml
+#13 7.959 [INFO] --------------------------------[ jar ]---------------------------------
+#13 44.02 [INFO] 
+#13 44.02 [INFO] --- clean:3.5.0:clean (default-clean) @ catalog-service ---
+#13 44.26 [INFO] 
+#13 44.26 [INFO] --- resources:3.3.1:resources (default-resources) @ catalog-service ---
+#13 46.73 [INFO] Copying 1 resource from src/main/resources to target/classes
+#13 46.74 [INFO] Copying 0 resource from src/main/resources to target/classes
+#13 46.74 [INFO] 
+#13 46.74 [INFO] --- compiler:3.14.1:compile (default-compile) @ catalog-service ---
+#13 49.06 [INFO] Recompiling the module because of changed source code.
+#13 49.07 [INFO] Compiling 10 source files with javac [debug parameters release 25] to target/classes
+#13 49.45 [INFO] 
+#13 49.45 [INFO] --- resources:3.3.1:testResources (default-testResources) @ catalog-service ---
+#13 49.46 [INFO] Copying 1 resource from src/test/resources to target/test-classes
+#13 49.46 [INFO] 
+#13 49.46 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ catalog-service ---
+#13 49.46 [INFO] Recompiling the module because of changed dependency.
+#13 49.46 [INFO] Compiling 1 source file with javac [debug parameters release 25] to target/test-classes
+#13 49.59 [INFO] 
+#13 49.59 [INFO] --- surefire:3.5.6:test (default-test) @ catalog-service ---
+#13 52.27 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+#13 53.76 [INFO] 
+#13 53.76 [INFO] -------------------------------------------------------
+#13 53.76 [INFO]  T E S T S
+#13 53.76 [INFO] -------------------------------------------------------
+#13 54.06 [INFO] Running com.zjgsu.scy.course.service.CourseServiceTest
+#13 54.17 15:23:04.819 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.scy.course.service.CourseServiceTest]: CourseServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#13 54.17 15:23:04.857 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.scy.course.CatalogServiceApplication for test class com.zjgsu.scy.course.service.CourseServiceTest
+#13 54.27 15:23:04.890 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.scy.course.service.CourseServiceTest]: CourseServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#13 54.27 15:23:04.891 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.scy.course.CatalogServiceApplication for test class com.zjgsu.scy.course.service.CourseServiceTest
+#13 54.37 
+#13 54.37   .   ____          _            __ _ _
+#13 54.37  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#13 54.37 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#13 54.37  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#13 54.37   '  |____| .__|_| |_|_| |_\__, | / / / /
+#13 54.37  =========|_|==============|___/=/_/_/_/
+#13 54.37 
+#13 54.37  :: Spring Boot ::                (v4.0.8)
+#13 54.37 
+#13 54.37 2026-11-01T15:23:05.012Z  INFO 114 --- [           main] c.z.s.course.service.CourseServiceTest   : Starting CourseServiceTest using Java 25.0.4.1 with PID 114 (started by root in /build)
+#13 54.37 2026-11-01T15:23:05.013Z  INFO 114 --- [           main] c.z.s.course.service.CourseServiceTest   : No active profile set, falling back to 1 default profile: "default"
+#13 54.67 2026-11-01T15:23:05.310Z  INFO 114 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+#13 54.67 2026-11-01T15:23:05.329Z  INFO 114 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 15 ms. Found 1 JPA repository interface.
+#13 54.87 2026-11-01T15:23:05.510Z  INFO 114 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+#13 54.87 2026-11-01T15:23:05.541Z  INFO 114 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.24.Final
+#13 55.07 2026-11-01T15:23:05.691Z  INFO 114 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+#13 55.07 2026-11-01T15:23:05.701Z  INFO 114 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+#13 55.07 2026-11-01T15:23:05.764Z  INFO 114 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:course user=SA
+#13 55.07 2026-11-01T15:23:05.765Z  INFO 114 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+#13 55.17 2026-11-01T15:23:05.786Z  INFO 114 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+#13 55.17 	Database JDBC URL [jdbc:h2:mem:course]
+#13 55.17 	Database driver: H2 JDBC Driver
+#13 55.17 	Database dialect: H2Dialect
+#13 55.17 	Database version: 2.4.240
+#13 55.17 	Default catalog/schema: COURSE/PUBLIC
+#13 55.17 	Autocommit mode: undefined/unknown
+#13 55.17 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+#13 55.17 	JDBC fetch size: 100
+#13 55.17 	Pool: DataSourceConnectionProvider
+#13 55.17 	Minimum pool size: undefined/unknown
+#13 55.17 	Maximum pool size: undefined/unknown
+#13 55.38 2026-11-01T15:23:06.080Z  INFO 114 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+#13 55.48 2026-11-01T15:23:06.092Z  INFO 114 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+#13 55.48 2026-11-01T15:23:06.126Z  INFO 114 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+#13 55.58 2026-11-01T15:23:06.248Z  WARN 114 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+#13 55.87 2026-11-01T15:23:06.491Z  INFO 114 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+#13 55.87 2026-11-01T15:23:06.530Z  INFO 114 --- [           main] c.z.s.course.service.CourseServiceTest   : Started CourseServiceTest in 1.62 seconds (process running for 2.025)
+#13 55.88 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+#13 56.05 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+#13 56.08 WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+#13 56.08 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+#13 56.08 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+#13 56.08 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+#13 56.31 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.241 s -- in com.zjgsu.scy.course.service.CourseServiceTest
+#13 56.33 [INFO] 
+#13 56.33 [INFO] Results:
+#13 56.33 [INFO] 
+#13 56.33 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+#13 56.33 [INFO] 
+#13 56.33 [INFO] 
+#13 56.33 [INFO] --- jar:3.4.2:jar (default-jar) @ catalog-service ---
+#13 61.48 [INFO] Building jar: /build/target/catalog-service-0.1.0-SNAPSHOT.jar
+#13 61.49 [INFO] 
+#13 61.49 [INFO] --- spring-boot:4.0.8:repackage (repackage) @ catalog-service ---
+#13 85.68 [INFO] Replacing main artifact /build/target/catalog-service-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#13 85.68 [INFO] The original artifact has been renamed to /build/target/catalog-service-0.1.0-SNAPSHOT.jar.original
+#13 85.68 [INFO] ------------------------------------------------------------------------
+#13 85.68 [INFO] BUILD SUCCESS
+#13 85.68 [INFO] ------------------------------------------------------------------------
+#13 85.68 [INFO] Total time:  01:25 min
+#13 85.68 [INFO] Finished at: 2026-11-01T15:23:36Z
+#13 85.68 [INFO] ------------------------------------------------------------------------
+#13 DONE 85.8s
+
+#14 [stage-1 2/3] WORKDIR /app
+#14 CACHED
+
+#15 [stage-1 3/3] COPY --from=build /build/target/*.jar app.jar
+#15 DONE 0.1s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 0.9s done
+#16 exporting manifest sha256:a56aa1c7ead6199b474ac4b7e0cb15fcfb25b666b35f7bfce15d47e2114b0980 done
+#16 exporting config sha256:c6c4487129d265fb9c80ad149914474ee3eea2d98b3b3ba8d75de021337c0e4c done
+#16 exporting attestation manifest sha256:8ba484c4337d30da5bb1883bae80dff52d966ab3e5831de6d7521e17e0a35c1c done
+#16 exporting manifest list sha256:834efff9ff8bfd4d453e24e950d04f2a238249a65371dc5959137d8bcc737b7d done
+#16 naming to docker.io/library/scy-catalog:week06 done
+#16 unpacking to docker.io/library/scy-catalog:week06
+#16 unpacking to docker.io/library/scy-catalog:week06 0.2s done
+#16 DONE 1.2s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image scy-catalog:week06 Built 
+ Network scy-course-week06_default Creating 
+ Network scy-course-week06_default Creating 
+ Network scy-course-week06_default Created 
+ Network scy-course-week06_default Created 
+ Container scy-course-week06-catalog-service-1 Creating 
+ Container scy-course-week06-catalog-service-1 Created 
+ Container scy-course-week06-catalog-service-1 Starting 
+ Container scy-course-week06-catalog-service-1 Started 
+Waiting for http://127.0.0.1:8192/actuator/health
+Ready: http://127.0.0.1:8192/actuator/health
+$ docker compose -f /Users/shi/Desktop/microservices-practice-2412190325/docs/homework/week-06/in-class/compose.yaml ps
+NAME                                  IMAGE                COMMAND                   SERVICE           CREATED         STATUS         PORTS
+scy-course-week06-catalog-service-1   scy-catalog:week06   "java -jar /app/app.…"   catalog-service   4 seconds ago   Up 4 seconds   127.0.0.1:8192->8192/tcp
+
+GET http://127.0.0.1:8192/actuator/health
+HTTP 200
+{"groups":["liveness","readiness"],"status":"UP"}
+
+GET http://127.0.0.1:8192/api/courses
+HTTP 200
+[]
+CLASSROOM SERVICE CHECK PASSED

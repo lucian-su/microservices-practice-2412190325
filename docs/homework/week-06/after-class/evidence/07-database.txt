@@ -1,0 +1,23 @@
+Week06 | 2412190325 施晨煜 | 2026-11-02 00:27:47 +0800
+$ docker compose exec -T mysql sh -c MYSQL_PWD="$MEMBER_DB_PASSWORD" mysql -umember_app -e "SHOW DATABASES; SELECT id,member_no,name FROM members_db.members;"
+Database
+information_schema
+members_db
+performance_schema
+id	member_no	name
+1	scy1793550459305398000	???
+2	fail1793550459305398000	??????
+$ docker compose exec -T mysql sh -c MYSQL_PWD="$ACTIVITY_DB_PASSWORD" mysql -uactivity_app -e "SHOW DATABASES; SELECT id,name,reserved FROM activities_db.activities;"
+Database
+activities_db
+information_schema
+performance_schema
+id	name	reserved
+1	Week06????	1
+$ docker compose exec -T mysql sh -c MYSQL_PWD="$REGISTRATION_DB_PASSWORD" mysql -uregistration_app -e "SHOW DATABASES; SELECT id,member_id,activity_id FROM registrations_db.registrations;"
+Database
+information_schema
+performance_schema
+registrations_db
+id	member_id	activity_id
+1	1	1

@@ -324,3 +324,53 @@ docker compose up -d
 
 不要执行 down -v，它会删除数据库数据。如果 8080 被占用，在 .env 中修改 APP_PORT，验证脚本自动读取新端口。
 详细过程见 [Week 05](docs/homework/week-05/index.md)。课内校园选课工程在独立交付目录运行，端口默认 8081，截图单独提交。
+
+
+## Week06：桌游社微服务拆分
+
+单体 monolith/ 保留，新增 services/member-service、activity-service、registration-service。
+本周根目录 compose.yaml 改为 Week06 编排；上文 Week05 的容器命令请加 -f compose.week05.yaml，避免误操作本周服务。
+
+### Docker 启动与验证（无需本机 Java）
+
+```bash
+bash scripts/week06/setup-env.sh
+# 可先停止旧 Week05 桌游容器，保留其卷，减少内存使用
+docker compose -f compose.week05.yaml down
+python3 scripts/week06/verify.py up
+bash scripts/smoke-test.sh
+```
+
+启动构建逐个执行，避免三个 Maven 并发占用过多内存。MySQL 8.4.11 一个实例内分三个独立数据库和独立账号。
+.env.example 提供模板；实际 .env 忽略，setup-env.sh 只补全 Week06 密钥，保留 Week05 配置。
+
+```bash
+curl -i http://localhost:8091/actuator/health
+curl -i http://localhost:8092/actuator/health
+curl -i http://localhost:8093/actuator/health
+curl -i -X POST http://localhost:8091/api/members -H 'Content-Type: application/json' -d '{"memberNo":"2412190325","name":"施晨煜"}'
+curl -i -X POST http://localhost:8092/api/activities -H 'Content-Type: application/json' -d '{"name":"桌游之夜","location":"活动中心","startsAt":"2099-10-26T19:00:00","capacity":6}'
+```
+
+报名使用实际响应的成员 ID 和活动 ID，不写死旧数据；scripts/smoke-test.sh 会自动完成创建、报名、查询及失败验证。
+服务地址通过 MEMBER_SERVICE_URL、ACTIVITY_SERVICE_URL 覆盖，超时通过 HTTP_CONNECT_TIMEOUT_MS、HTTP_READ_TIMEOUT_MS 覆盖。
+
+### 各服务测试（H2，无需 MySQL）
+
+本地需要 JDK25：
+
+```bash
+(cd services/member-service && bash mvnw test)
+(cd services/activity-service && bash mvnw test)
+(cd services/registration-service && bash mvnw test)
+(cd docs/homework/week-06/in-class/catalog-service && bash mvnw test)
+```
+
+每个 Dockerfile 的构建阶段同样运行测试，不跳过测试。课内独立启动：
+
+```bash
+python3 scripts/week06/verify.py class-up
+```
+
+停止本周课后服务：docker compose down。停止课内服务：docker compose -f docs/homework/week-06/in-class/compose.yaml down。
+不要使用 down -v。设计见 docs/microservices-design.md；本周说明、真实证据及提交指南见 docs/homework/week-06/。
