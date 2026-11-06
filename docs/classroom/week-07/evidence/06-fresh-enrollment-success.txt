@@ -1,0 +1,31 @@
+========== 1. 创建新学生 ==========
+
+POST http://localhost:8081/api/students
+HTTP: 201
+Response: {"id":"4f89e3e8-0fec-4b17-ae2a-a28f407a9780","studentNumber":"202699867000","name":"Week07 Test Student","major":"Software Engineering"}
+
+========== 2. 创建新课程 ==========
+
+POST http://localhost:8082/api/courses
+HTTP: 201
+Response: {"id":"dc95238e-cff6-4d12-88c8-9c9cac59287f","code":"MS99867000","title":"Week07 Enrollment Test","instructor":{"id":"T001","name":"Teacher","email":"teacher@example.com"},"schedule":{"dayOfWeek":"TUESDAY","startTime":"10:00:00","endTime":"11:35:00"},"capacity":1,"enrolled":0}
+
+========== 3. 提交选课 ==========
+
+POST http://localhost:8083/api/enrollments
+HTTP: 201
+Response: {"id":"9a02255e-9560-48e8-b3a6-007c8e518f0d","studentId":"4f89e3e8-0fec-4b17-ae2a-a28f407a9780","courseId":"dc95238e-cff6-4d12-88c8-9c9cac59287f","enrolledAt":"2026-11-06T06:16:48.247407716","status":"ACTIVE"}
+
+========== 4. 查询选课记录 ==========
+
+GET http://localhost:8083/api/enrollments/student/4f89e3e8-0fec-4b17-ae2a-a28f407a9780
+HTTP: 200
+Response: [{"id":"9a02255e-9560-48e8-b3a6-007c8e518f0d","studentId":"4f89e3e8-0fec-4b17-ae2a-a28f407a9780","courseId":"dc95238e-cff6-4d12-88c8-9c9cac59287f","enrolledAt":"2026-11-06T06:16:48.247408","status":"ACTIVE"}]
+
+========== 5. 查询课程名额 ==========
+
+GET http://localhost:8082/api/courses/dc95238e-cff6-4d12-88c8-9c9cac59287f
+HTTP: 200
+Response: {"id":"dc95238e-cff6-4d12-88c8-9c9cac59287f","code":"MS99867000","title":"Week07 Enrollment Test","instructor":{"id":"T001","name":"Teacher","email":"teacher@example.com"},"schedule":{"dayOfWeek":"TUESDAY","startTime":"10:00:00","endTime":"11:35:00"},"capacity":1,"enrolled":1}
+
+SUCCESS: Enrollment verified. HTTP 201.

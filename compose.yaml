@@ -1,5 +1,31 @@
-name: scy-boardgame-week06
+name: scy-boardgame-week07
 services:
+  nacos:
+    image: nacos/nacos-server:v3.2.4
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "true"
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:?Run scripts/week07/setup-env.sh}
+      NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:-scyBoardgameServerIdentity}
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:?Run scripts/week07/setup-env.sh}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?Run scripts/week07/setup-env.sh}
+      JVM_XMS: 256m
+      JVM_XMX: 256m
+      JVM_XMN: 128m
+    ports:
+    - 127.0.0.1:${NACOS_CONSOLE_PORT:-18080}:8080
+    - 127.0.0.1:${NACOS_HTTP_PORT:-8848}:8848
+    - 127.0.0.1:${NACOS_GRPC_PORT:-9848}:9848
+    volumes:
+    - nacos-data:/home/nacos/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8848/nacos/v3/admin/core/state/readiness"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+    networks:
+    - week07-network
   mysql:
     image: mysql:8.4.11
     environment:
@@ -13,7 +39,7 @@ services:
     - week06-data:/var/lib/mysql
     - ./scripts/week06/init-databases.sh:/docker-entrypoint-initdb.d/01-databases.sh:ro
     networks:
-    - week06-network
+    - week07-network
     healthcheck:
       test:
       - CMD-SHELL
@@ -23,65 +49,86 @@ services:
       retries: 30
       start_period: 40s
   member-service:
-    image: scy-member:week06
+    image: scy-member:week07
     build:
-      context: ./services/member-service
       args:
-        MAVEN_USE_PROXY: ${W06_MAVEN_USE_PROXY:-false}
+        MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
+      context: ./services/member-service
     ports:
     - 127.0.0.1:8091:8091
     environment:
       DB_URL: jdbc:mysql://mysql:3306/members_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: member_app
       DB_PASSWORD: ${W06_MEMBER_DB_PASSWORD:?Run setup-env.sh}
-      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m -Duser.home=/tmp
       TZ: Asia/Shanghai
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?Run scripts/week07/setup-env.sh}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
     depends_on:
+      nacos:
+        condition: service_healthy
       mysql:
         condition: service_healthy
     networks:
-    - week06-network
+    - week07-network
   activity-service:
-    image: scy-activity:week06
+    image: scy-activity:week07
     build:
-      context: ./services/activity-service
       args:
-        MAVEN_USE_PROXY: ${W06_MAVEN_USE_PROXY:-false}
+        MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
+      context: ./services/activity-service
     ports:
     - 127.0.0.1:8092:8092
     environment:
       DB_URL: jdbc:mysql://mysql:3306/activities_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: activity_app
       DB_PASSWORD: ${W06_ACTIVITY_DB_PASSWORD:?Run setup-env.sh}
-      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m -Duser.home=/tmp
       TZ: Asia/Shanghai
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?Run scripts/week07/setup-env.sh}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
     depends_on:
+      nacos:
+        condition: service_healthy
       mysql:
         condition: service_healthy
     networks:
-    - week06-network
+    - week07-network
   registration-service:
-    image: scy-registration:week06
+    image: scy-registration:week07
     build:
-      context: ./services/registration-service
       args:
-        MAVEN_USE_PROXY: ${W06_MAVEN_USE_PROXY:-false}
+        MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
+      context: ./services/registration-service
     ports:
     - 127.0.0.1:8093:8093
     environment:
       DB_URL: jdbc:mysql://mysql:3306/registrations_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: registration_app
       DB_PASSWORD: ${W06_REGISTRATION_DB_PASSWORD:?Run setup-env.sh}
-      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m -Duser.home=/tmp
       TZ: Asia/Shanghai
-      MEMBER_SERVICE_URL: http://member-service:8091
-      ACTIVITY_SERVICE_URL: http://activity-service:8092
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?Run scripts/week07/setup-env.sh}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
     depends_on:
+      nacos:
+        condition: service_healthy
       mysql:
         condition: service_healthy
     networks:
-    - week06-network
+    - week07-network
 volumes:
-  week06-data: null
+  nacos-data: null
+  week06-data:
+    name: scy-boardgame-week06_week06-data
 networks:
-  week06-network: null
+  week07-network: null

@@ -1,0 +1,6 @@
+HTTP/1.1 200 
+Content-Type: application/json
+Content-Length: 263
+Date: Fri, 06 Nov 2026 06:09:49 GMT
+
+{"id":"0da49ee8-7e1d-4551-9f18-333b8c8ac8e4","code":"MS2026","title":"Microservices","instructor":{"id":"T001","name":"Teacher","email":"teacher@example.com"},"schedule":{"dayOfWeek":"MONDAY","startTime":"08:00:00","endTime":"09:35:00"},"capacity":1,"enrolled":1}

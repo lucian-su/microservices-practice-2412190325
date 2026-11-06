@@ -22,7 +22,7 @@ done
 
 ## 本地编排
 
-根目录 compose.yaml 启动三个服务与一个 MySQL 8.4.11 容器。MySQL 为每个服务创建独立库和账号；所有账号仅授权自己的库。命名卷 week06-data 保留数据，容器通过 member-service、activity-service、mysql 等服务名通信。
+Week06 历史编排文件 compose.week06.yaml 启动三个服务与一个 MySQL 8.4.11 容器。MySQL 为每个服务创建独立库和账号；所有账号仅授权自己的库。命名卷 week06-data 保留数据，容器通过 member-service、activity-service、mysql 等服务名通信。
 
 ```bash
 bash scripts/week06/setup-env.sh
@@ -44,7 +44,7 @@ bash scripts/smoke-test.sh
 ## 本机实际结果
 
 <!-- RESULT-START -->
-验证时间：2026-11-02 00:27:47 +0800。成员 ID=1，活动 ID=1，报名 ID=1。三个健康接口 HTTP 200；跨服务报名 HTTP 201；依赖资源不存在 HTTP 404；停止成员服务后 HTTP 503，报名记录和活动名额均未变化，最后恢复成员服务。独立账号已查询各自数据库。
+待本人在 Mac 运行；尚未宣称 Docker 或跨服务验证通过。脚本全部通过后自动写入真实执行时间、ID 与结果。
 <!-- RESULT-END -->
 
 ## 证据

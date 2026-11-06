@@ -1,0 +1,15 @@
+Week07 | 2412190325 施晨煜 | 2026-11-06 13:29:33 +0800
+GET http://127.0.0.1:18080/
+HTTP 200
+
+GET http://127.0.0.1:8091/actuator/health
+HTTP 200
+{"groups":["liveness","readiness"],"status":"UP"}
+
+GET http://127.0.0.1:8092/actuator/health
+HTTP 200
+{"groups":["liveness","readiness"],"status":"UP"}
+
+GET http://127.0.0.1:8093/actuator/health
+HTTP 200
+{"groups":["liveness","readiness"],"status":"UP"}

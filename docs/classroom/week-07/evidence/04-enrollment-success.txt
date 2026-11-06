@@ -1,0 +1,6 @@
+HTTP/1.1 200 
+Content-Type: application/json
+Content-Length: 208
+Date: Fri, 06 Nov 2026 06:09:49 GMT
+
+[{"id":"850df3d1-fa0d-4d81-a87b-cbe986a30881","studentId":"9d137315-adbe-470d-969b-08ef04f00701","courseId":"0da49ee8-7e1d-4551-9f18-333b8c8ac8e4","enrolledAt":"2026-11-06T06:02:57.849322","status":"ACTIVE"}]

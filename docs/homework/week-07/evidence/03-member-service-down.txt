@@ -1,0 +1,40 @@
+Week07 | 2412190325 施晨煜 | 2026-11-06 13:29:34 +0800
+
+GET http://127.0.0.1:8093/api/registrations
+HTTP 200
+[{"id":1,"memberId":1,"activityId":1,"reservationId":1,"registeredAt":"2026-11-02T00:27:40"},{"id":2,"memberId":3,"activityId":2,"reservationId":2,"registeredAt":"2026-11-06T13:06:51"},{"id":3,"memberId":4,"activityId":2,"reservationId":3,"registeredAt":"2026-11-06T13:07:16"},{"id":4,"memberId":5,"activityId":3,"reservationId":4,"registeredAt":"2026-11-06T13:19:30"},{"id":5,"memberId":6,"activityId":3,"reservationId":5,"registeredAt":"2026-11-06T13:19:54"},{"id":6,"memberId":7,"activityId":4,"reservationId":6,"registeredAt":"2026-11-06T13:29:34"}]
+
+GET http://127.0.0.1:8092/api/activities/4
+HTTP 200
+{"id":4,"name":"Week07服务发现验证活动","location":"活动中心","startsAt":"2099-11-02T19:00:00","capacity":4,"reserved":1}
+
+POST http://127.0.0.1:8091/api/members
+Request: {"memberNo": "w07fail1793942973703665000", "name": "故障验证成员"}
+HTTP 201
+{"id":8,"memberNo":"w07fail1793942973703665000","name":"故障验证成员","active":true}
+$ docker compose stop member-service
+ Container scy-boardgame-week07-member-service-1 Stopping 
+ Container scy-boardgame-week07-member-service-1 Stopped 
+
+POST http://127.0.0.1:8093/api/registrations
+Request: {"memberId": 8, "activityId": 4}
+HTTP 503
+{"status":503,"message":"成员服务暂无可用实例"}
+
+GET http://127.0.0.1:8093/api/registrations
+HTTP 200
+[{"id":1,"memberId":1,"activityId":1,"reservationId":1,"registeredAt":"2026-11-02T00:27:40"},{"id":2,"memberId":3,"activityId":2,"reservationId":2,"registeredAt":"2026-11-06T13:06:51"},{"id":3,"memberId":4,"activityId":2,"reservationId":3,"registeredAt":"2026-11-06T13:07:16"},{"id":4,"memberId":5,"activityId":3,"reservationId":4,"registeredAt":"2026-11-06T13:19:30"},{"id":5,"memberId":6,"activityId":3,"reservationId":5,"registeredAt":"2026-11-06T13:19:54"},{"id":6,"memberId":7,"activityId":4,"reservationId":6,"registeredAt":"2026-11-06T13:29:34"}]
+
+GET http://127.0.0.1:8092/api/activities/4
+HTTP 200
+{"id":4,"name":"Week07服务发现验证活动","location":"活动中心","startsAt":"2099-11-02T19:00:00","capacity":4,"reserved":1}
+DEPENDENCY FAILURE PASSED: HTTP 503; local registration and activity capacity unchanged.
+$ docker compose start member-service
+ Container scy-boardgame-week07-nacos-1 Waiting 
+ Container scy-boardgame-week07-mysql-1 Waiting 
+ Container scy-boardgame-week07-nacos-1 Healthy 
+ Container scy-boardgame-week07-mysql-1 Healthy 
+ Container scy-boardgame-week07-member-service-1 Starting 
+ Container scy-boardgame-week07-member-service-1 Started 
+Waiting for http://127.0.0.1:8091/actuator/health
+Ready: http://127.0.0.1:8091/actuator/health

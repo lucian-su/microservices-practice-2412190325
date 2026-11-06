@@ -1,0 +1,8 @@
+NAME                                        IMAGE                              COMMAND                   SERVICE              CREATED          STATUS                    PORTS
+course-microservices-catalog-db-1           mysql:8.4.11                       "docker-entrypoint.s…"   catalog-db           27 minutes ago   Up 27 minutes (healthy)   3306/tcp, 33060/tcp
+course-microservices-catalog-service-1      course-catalog-service:week07      "java -jar app.jar"       catalog-service      11 minutes ago   Up 11 minutes             0.0.0.0:8082->8082/tcp, [::]:8082->8082/tcp
+course-microservices-enrollment-db-1        mysql:8.4.11                       "docker-entrypoint.s…"   enrollment-db        27 minutes ago   Up 27 minutes (healthy)   3306/tcp, 33060/tcp
+course-microservices-enrollment-service-1   course-enrollment-service:week07   "java -jar app.jar"       enrollment-service   11 minutes ago   Up 10 minutes             0.0.0.0:8083->8083/tcp, [::]:8083->8083/tcp
+course-microservices-nacos-1                nacos/nacos-server:v3.2.4          "bash bin/docker-sta…"   nacos                15 minutes ago   Up 15 minutes (healthy)   127.0.0.1:8848->8848/tcp, 127.0.0.1:9848->9848/tcp, 127.0.0.1:18080->8080/tcp
+course-microservices-user-db-1              mysql:8.4.11                       "docker-entrypoint.s…"   user-db              27 minutes ago   Up 27 minutes (healthy)   3306/tcp, 33060/tcp
+course-microservices-user-service-1         course-user-service:week07         "java -jar app.jar"       user-service         11 minutes ago   Up 11 minutes             0.0.0.0:8081->8081/tcp, [::]:8081->8081/tcp

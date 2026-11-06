@@ -1,0 +1,25 @@
+Week07 | 2412190325 施晨煜 | 2026-11-06 13:29:33 +0800
+
+POST http://127.0.0.1:8091/api/members
+Request: {"memberNo": "w071793942973703665000", "name": "Week07服务发现验证"}
+HTTP 201
+{"id":7,"memberNo":"w071793942973703665000","name":"Week07服务发现验证","active":true}
+
+POST http://127.0.0.1:8092/api/activities
+Request: {"name": "Week07服务发现验证活动", "location": "活动中心", "startsAt": "2099-11-02T19:00:00", "capacity": 4}
+HTTP 201
+{"id":4,"name":"Week07服务发现验证活动","location":"活动中心","startsAt":"2099-11-02T19:00:00","capacity":4,"reserved":0}
+
+POST http://127.0.0.1:8093/api/registrations
+Request: {"memberId": 7, "activityId": 4}
+HTTP 201
+{"id":6,"memberId":7,"activityId":4,"reservationId":6,"registeredAt":"2026-11-06T13:29:34"}
+
+GET http://127.0.0.1:8093/api/registrations/6
+HTTP 200
+{"id":6,"memberId":7,"activityId":4,"reservationId":6,"registeredAt":"2026-11-06T13:29:34"}
+
+GET http://127.0.0.1:8092/api/activities/4
+HTTP 200
+{"id":4,"name":"Week07服务发现验证活动","location":"活动中心","startsAt":"2099-11-02T19:00:00","capacity":4,"reserved":1}
+NORMAL FLOW PASSED: member-service and activity-service were called through discovered instances; registration saved.

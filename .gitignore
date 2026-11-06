@@ -10,3 +10,7 @@ __pycache__/
 
 .week06-*.json
 **/target/
+
+# Week 07 runtime verification state
+.week07-state.json
+docs/homework/week-07/.week07-state.json

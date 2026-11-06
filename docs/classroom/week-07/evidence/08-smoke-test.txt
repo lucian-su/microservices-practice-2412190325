@@ -1,0 +1,4 @@
+Nacos console reachable; verify registration and business calls separately.
+{"groups":["liveness","readiness"],"status":"UP"}
+{"groups":["liveness","readiness"],"status":"UP"}
+{"groups":["liveness","readiness"],"status":"UP"}

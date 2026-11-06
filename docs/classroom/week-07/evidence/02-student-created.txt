@@ -1,0 +1,6 @@
+HTTP/1.1 200 
+Content-Type: application/json
+Content-Length: 127
+Date: Fri, 06 Nov 2026 06:09:49 GMT
+
+[{"id":"9d137315-adbe-470d-969b-08ef04f00701","studentNumber":"20261106001","name":"Zhang San","major":"Software Engineering"}]

@@ -326,51 +326,63 @@ docker compose up -d
 详细过程见 [Week 05](docs/homework/week-05/index.md)。课内校园选课工程在独立交付目录运行，端口默认 8081，截图单独提交。
 
 
-## Week06：桌游社微服务拆分
+## Week06：桌游社微服务拆分（历史基线）
 
-单体 monolith/ 保留，新增 services/member-service、activity-service、registration-service。
-本周根目录 compose.yaml 改为 Week06 编排；上文 Week05 的容器命令请加 -f compose.week05.yaml，避免误操作本周服务。
+单体 `monolith/` 保留，拆分为 `services/member-service`、`services/activity-service`、`services/registration-service`。三个服务分别拥有自己的数据库和表；报名服务通过 HTTP 校验成员并向活动服务预留名额。原 Week06 Compose 文件保存在 `compose.week06.yaml`，Week07 默认启动配置已升级为根目录 `compose.yaml`。
 
-### Docker 启动与验证（无需本机 Java）
+Week06 的原始服务测试仍可分别执行：
 
 ```bash
-bash scripts/week06/setup-env.sh
-# 可先停止旧 Week05 桌游容器，保留其卷，减少内存使用
-docker compose -f compose.week05.yaml down
-python3 scripts/week06/verify.py up
+for service in member-service activity-service registration-service; do
+  (cd "services/$service" && ./mvnw test)
+done
+```
+
+Week06 的旧容器编排如需单独复现，先使用 `docker compose -f compose.week06.yaml`。Week07 正常开发和验收请使用下方新的默认 Compose 配置，避免混用两周的注册配置。
+
+## Week07：Nacos 服务注册与发现
+
+在 Week06 的 `member-service`、`activity-service`、`registration-service` 上接入 Nacos 3.2.4。三个服务沿用原有 `com.zjgsu.scy` 包名、接口和数据库边界，统一注册到 `BOARDGAME_GROUP`。根目录 `compose.yaml` 现为 Week07 编排；Week06 原编排保存在 `compose.week06.yaml`。
+
+### 首次初始化与启动
+
+```bash
+# 若 Week06 容器仍在运行，先停止旧编排并保留数据库卷
+docker compose -f compose.week06.yaml down
+bash scripts/week07/setup-env.sh
+docker compose config --quiet
+docker compose up -d nacos
+```
+
+打开 <http://localhost:18080/>，使用用户名 `nacos` 初始化管理员密码，密码使用本地 `.env` 中的 `NACOS_PASSWORD`。等待 Nacos 健康检查通过后：
+
+```bash
+docker compose up -d --build
+docker compose ps
 bash scripts/smoke-test.sh
 ```
 
-启动构建逐个执行，避免三个 Maven 并发占用过多内存。MySQL 8.4.11 一个实例内分三个独立数据库和独立账号。
-.env.example 提供模板；实际 .env 忽略，setup-env.sh 只补全 Week06 密钥，保留 Week05 配置。
+Nacos 控制台映射到本机 18080，服务端 HTTP 端口 8848，SDK gRPC 端口 9848。业务容器通过 `nacos:8848` 连接。所有端口仅绑定 `127.0.0.1`。三个业务服务端口分别为 8091、8092、8093。
+
+### 服务发现业务验证
+
+报名服务每次调用 `DiscoveryClient.getInstances("member-service")` 或 `DiscoveryClient.getInstances("activity-service")`，再使用返回的实例 URI 调用原业务接口。执行：
 
 ```bash
-curl -i http://localhost:8091/actuator/health
-curl -i http://localhost:8092/actuator/health
-curl -i http://localhost:8093/actuator/health
-curl -i -X POST http://localhost:8091/api/members -H 'Content-Type: application/json' -d '{"memberNo":"2412190325","name":"施晨煜"}'
-curl -i -X POST http://localhost:8092/api/activities -H 'Content-Type: application/json' -d '{"name":"桌游之夜","location":"活动中心","startsAt":"2099-10-26T19:00:00","capacity":6}'
+python3 scripts/week07/verify.py smoke
 ```
 
-报名使用实际响应的成员 ID 和活动 ID，不写死旧数据；scripts/smoke-test.sh 会自动完成创建、报名、查询及失败验证。
-服务地址通过 MEMBER_SERVICE_URL、ACTIVITY_SERVICE_URL 覆盖，超时通过 HTTP_CONNECT_TIMEOUT_MS、HTTP_READ_TIMEOUT_MS 覆盖。
+该脚本会验证正常报名、停止成员服务后的 503 失败、数据未变化以及恢复后的 201 成功，并将实际请求响应记录在 `docs/homework/week-07/evidence/`。Nacos 注册列表请在控制台中选择默认命名空间和 `BOARDGAME_GROUP` 检查。
 
-### 各服务测试（H2，无需 MySQL）
-
-本地需要 JDK25：
+### 测试与提交
 
 ```bash
-(cd services/member-service && bash mvnw test)
-(cd services/activity-service && bash mvnw test)
-(cd services/registration-service && bash mvnw test)
-(cd docs/homework/week-06/in-class/catalog-service && bash mvnw test)
+bash scripts/week07/test.sh
+
+# 也可分别进入各服务执行：
+(cd services/member-service && ./mvnw test)
+(cd services/activity-service && ./mvnw test)
+(cd services/registration-service && ./mvnw test)
 ```
 
-每个 Dockerfile 的构建阶段同样运行测试，不跳过测试。课内独立启动：
-
-```bash
-python3 scripts/week06/verify.py class-up
-```
-
-停止本周课后服务：docker compose down。停止课内服务：docker compose -f docs/homework/week-06/in-class/compose.yaml down。
-不要使用 down -v。设计见 docs/microservices-design.md；本周说明、真实证据及提交指南见 docs/homework/week-06/。
+各服务测试使用 H2 和模拟 DiscoveryClient，不连接真实 Nacos 或 MySQL。本机为 JDK 25 时，脚本在各服务目录运行 `./mvnw test`；若本机仍是 JDK 21，则通过 Dockerfile 的 Temurin 25 构建阶段逐个运行测试，不启动 Nacos 或 MySQL。若 Maven Central 握手失败，可在本地 `.env` 中设置 `MAVEN_USE_PROXY=true`，沿用仓库已有的 `maven-settings.xml`。完整说明、运行结果和截图清单见 [Week07 作业记录](docs/homework/week-07/index.md)。真实截图保存至 `docs/homework/week-07/screenshots/`；真实凭据只放本地 `.env`，不得提交或截图。

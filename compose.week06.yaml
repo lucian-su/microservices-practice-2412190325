@@ -1,0 +1,81 @@
+name: scy-boardgame-week06
+services:
+  mysql:
+    image: mysql:8.4.11
+    environment:
+      MYSQL_ROOT_PASSWORD: ${W06_MYSQL_ROOT_PASSWORD:?Run setup-env.sh}
+      MEMBER_DB_PASSWORD: ${W06_MEMBER_DB_PASSWORD:?Run setup-env.sh}
+      ACTIVITY_DB_PASSWORD: ${W06_ACTIVITY_DB_PASSWORD:?Run setup-env.sh}
+      REGISTRATION_DB_PASSWORD: ${W06_REGISTRATION_DB_PASSWORD:?Run setup-env.sh}
+    command:
+    - --innodb-buffer-pool-size=128M
+    volumes:
+    - week06-data:/var/lib/mysql
+    - ./scripts/week06/init-databases.sh:/docker-entrypoint-initdb.d/01-databases.sh:ro
+    networks:
+    - week06-network
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql -uroot -h 127.0.0.1 -e "SELECT 1"
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+  member-service:
+    image: scy-member:week06
+    build:
+      context: ./services/member-service
+    ports:
+    - 127.0.0.1:8091:8091
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/members_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+      DB_USER: member_app
+      DB_PASSWORD: ${W06_MEMBER_DB_PASSWORD:?Run setup-env.sh}
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+    - week06-network
+  activity-service:
+    image: scy-activity:week06
+    build:
+      context: ./services/activity-service
+    ports:
+    - 127.0.0.1:8092:8092
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/activities_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+      DB_USER: activity_app
+      DB_PASSWORD: ${W06_ACTIVITY_DB_PASSWORD:?Run setup-env.sh}
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+    - week06-network
+  registration-service:
+    image: scy-registration:week06
+    build:
+      context: ./services/registration-service
+    ports:
+    - 127.0.0.1:8093:8093
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/registrations_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+      DB_USER: registration_app
+      DB_PASSWORD: ${W06_REGISTRATION_DB_PASSWORD:?Run setup-env.sh}
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m
+      TZ: Asia/Shanghai
+      MEMBER_SERVICE_URL: http://member-service:8091
+      ACTIVITY_SERVICE_URL: http://activity-service:8092
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+    - week06-network
+volumes:
+  week06-data: null
+networks:
+  week06-network: null

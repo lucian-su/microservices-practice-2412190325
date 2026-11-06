@@ -88,19 +88,19 @@ def smoke():
         # Use another member to avoid hitting the duplicate rule before calling HTTP.
         other=request('member','POST','/api/members',{'memberNo':'fail'+token,'name':'故障验证成员'},201)
         try:
-            run('docker','compose','stop','member-service')
+            run('docker','compose','-f','compose.week06.yaml','stop','member-service')
             request('registration','POST','/api/registrations',{'memberId':other['id'],'activityId':a['id']},503)
             assert snapshot()==before,'Unavailable dependency changed local data or capacity'
             print('UNAVAILABLE PASSED: HTTP 503; registration rows and reserved capacity unchanged.')
         finally:
-            run('docker','compose','start','member-service')
+            run('docker','compose','-f','compose.week06.yaml','start','member-service')
             wait(BASE['member']+'/actuator/health')
     with log(EVIDENCE/'07-database.txt'):
-        run('docker','compose','exec','-T','mysql','sh','-c',
+        run('docker','compose','-f','compose.week06.yaml','exec','-T','mysql','sh','-c',
             'MYSQL_PWD="$MEMBER_DB_PASSWORD" mysql -umember_app -e "SHOW DATABASES; SELECT id,member_no,name FROM members_db.members;"')
-        run('docker','compose','exec','-T','mysql','sh','-c',
+        run('docker','compose','-f','compose.week06.yaml','exec','-T','mysql','sh','-c',
             'MYSQL_PWD="$ACTIVITY_DB_PASSWORD" mysql -uactivity_app -e "SHOW DATABASES; SELECT id,name,reserved FROM activities_db.activities;"')
-        run('docker','compose','exec','-T','mysql','sh','-c',
+        run('docker','compose','-f','compose.week06.yaml','exec','-T','mysql','sh','-c',
             'MYSQL_PWD="$REGISTRATION_DB_PASSWORD" mysql -uregistration_app -e "SHOW DATABASES; SELECT id,member_id,activity_id FROM registrations_db.registrations;"')
     report='验证时间：'+now()+f'。成员 ID={m["id"]}，活动 ID={a["id"]}，报名 ID={reg["id"]}。三个健康接口 HTTP 200；跨服务报名 HTTP 201；依赖资源不存在 HTTP 404；停止成员服务后 HTTP 503，报名记录和活动名额均未变化，最后恢复成员服务。独立账号已查询各自数据库。'
     p=DOC/'index.md';s=p.read_text();start='<!-- RESULT-START -->';end='<!-- RESULT-END -->'
@@ -113,10 +113,10 @@ def main():
     if action=='up':
         PROOF.unlink(missing_ok=True)
         with log(EVIDENCE/'02-compose.txt'):
-            run('docker','compose','config','--quiet')
-            run('docker','compose','up','-d','--build')
+            run('docker','compose','-f','compose.week06.yaml','config','--quiet')
+            run('docker','compose','-f','compose.week06.yaml','up','-d','--build')
             for base in BASE.values():wait(base+'/actuator/health')
-            run('docker','compose','ps')
+            run('docker','compose','-f','compose.week06.yaml','ps')
     elif action=='smoke':smoke()
     elif action=='class-up':
         with log(CLASS/'evidence/11-run.txt'):
