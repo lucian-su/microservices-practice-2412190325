@@ -1,0 +1,133 @@
+name: todo-microservices
+
+services:
+  nacos:
+    image: nacos/nacos-server:v3.2.4
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "true"
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:?set in .env}
+      NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:?set in .env}
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:?set in .env}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?set in .env}
+    ports:
+      - "127.0.0.1:${NACOS_CONSOLE_PORT:-18080}:8080"
+      - "127.0.0.1:${NACOS_HTTP_PORT:-8848}:8848"
+      - "127.0.0.1:${NACOS_GRPC_PORT:-9848}:9848"
+    volumes: [nacos-data:/home/nacos/data]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --data-urlencode 'username=nacos'
+          --data-urlencode "password=$${NACOS_PASSWORD}"
+          http://localhost:8848/nacos/v3/auth/user/login | grep -q accessToken
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+    networks: [todo-network]
+
+  user-db:
+    image: mysql:8.4.11
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set in .env}
+      MYSQL_DATABASE: user_db
+      MYSQL_USER: todo
+      MYSQL_PASSWORD: ${USER_DB_PASSWORD:?set in .env}
+    volumes: [user-data:/var/lib/mysql]
+    networks: [todo-network]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mysql --protocol=TCP -h 127.0.0.1
+          -u"$${MYSQL_USER}" -p"$${MYSQL_PASSWORD}"
+          "$${MYSQL_DATABASE}" -e 'SELECT 1'
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  todo-db:
+    image: mysql:8.4.11
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set in .env}
+      MYSQL_DATABASE: todo_db
+      MYSQL_USER: todo
+      MYSQL_PASSWORD: ${TODO_DB_PASSWORD:?set in .env}
+    volumes: [todo-data:/var/lib/mysql]
+    networks: [todo-network]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mysql --protocol=TCP -h 127.0.0.1
+          -u"$${MYSQL_USER}" -p"$${MYSQL_PASSWORD}"
+          "$${MYSQL_DATABASE}" -e 'SELECT 1'
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  user-service:
+    image: todo-user-service:week09
+    build: ./user-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?set in .env}
+      DB_URL: jdbc:mysql://user-db:3306/user_db
+      DB_USER: todo
+      DB_PASSWORD: ${USER_DB_PASSWORD:?set in .env}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?set in .env}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+    depends_on:
+      user-db:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    networks: [todo-network]
+
+  todo-service:
+    image: todo-todo-service:week09
+    build: ./todo-service
+    environment:
+      DB_URL: jdbc:mysql://todo-db:3306/todo_db
+      DB_USER: todo
+      DB_PASSWORD: ${TODO_DB_PASSWORD:?set in .env}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?set in .env}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+    depends_on:
+      todo-db:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    networks: [todo-network]
+
+  gateway-service:
+    image: todo-gateway-service:week09
+    build: ./gateway-service
+    ports: ["${GATEWAY_PORT:-8080}:8080"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?set in .env}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+    depends_on:
+      nacos:
+        condition: service_healthy
+    networks: [todo-network]
+
+volumes:
+  nacos-data:
+  user-data:
+  todo-data:
+
+networks:
+  todo-network:

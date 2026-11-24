@@ -1,0 +1,25 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
+        namespace: ${NACOS_NAMESPACE:}
+        group: TODO_GROUP
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: users
+              uri: lb://user-service
+              predicates:
+                - Path=/api/users/**, /api/auth/**
+            - id: todos
+              uri: lb://todo-service
+              predicates:
+                - Path=/api/todos/**

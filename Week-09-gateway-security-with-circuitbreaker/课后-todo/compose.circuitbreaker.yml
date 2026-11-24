@@ -1,0 +1,4 @@
+services:
+  todo-service:
+    ports:
+      - "127.0.0.1:${CIRCUITBREAKER_PORT:-18082}:8082"
