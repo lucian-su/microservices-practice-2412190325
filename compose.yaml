@@ -61,6 +61,7 @@ services:
     ports:
     - 127.0.0.1:8091:8091
     environment:
+      SERVER_PORT: "8091"
       DB_URL: jdbc:mysql://mysql:3306/members_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: member_app
       DB_PASSWORD: ${W06_MEMBER_DB_PASSWORD:?Run setup-env.sh}
@@ -98,6 +99,7 @@ services:
     ports:
     - 127.0.0.1:8092:8092
     environment:
+      SERVER_PORT: "8092"
       DB_URL: jdbc:mysql://mysql:3306/activities_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: activity_app
       DB_PASSWORD: ${W06_ACTIVITY_DB_PASSWORD:?Run setup-env.sh}
@@ -135,6 +137,7 @@ services:
     ports:
     - 127.0.0.1:8093:8093
     environment:
+      SERVER_PORT: "8093"
       DB_URL: jdbc:mysql://mysql:3306/registrations_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: registration_app
       DB_PASSWORD: ${W06_REGISTRATION_DB_PASSWORD:?Run setup-env.sh}
@@ -175,6 +178,7 @@ services:
     ports:
     - 127.0.0.1:8094:8091
     environment:
+      SERVER_PORT: "8091"
       DB_URL: jdbc:mysql://mysql:3306/members_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: member_app
       DB_PASSWORD: ${W06_MEMBER_DB_PASSWORD:?Run setup-env.sh}

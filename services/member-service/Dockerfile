@@ -9,5 +9,5 @@ FROM eclipse-temurin:25.0.4.1_1-jre
 WORKDIR /app
 COPY --from=build /build/target/member-service-0.0.1-SNAPSHOT.jar app.jar
 USER 10001:10001
-EXPOSE 8091
+EXPOSE 8081
 ENTRYPOINT ["java","-jar","/app/app.jar"]
