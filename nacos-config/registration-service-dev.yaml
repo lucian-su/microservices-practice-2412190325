@@ -1,0 +1,4 @@
+boardgame:
+  registration:
+    environment: dev
+    warning-threshold: 0.8

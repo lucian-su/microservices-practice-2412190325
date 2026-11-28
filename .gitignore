@@ -14,3 +14,9 @@ __pycache__/
 # Week 07 runtime verification state
 .week07-state.json
 docs/homework/week-07/.week07-state.json
+
+# Week08 isolated verification state
+.week08-local/
+logs/
+derby.log
+.week08-backup/

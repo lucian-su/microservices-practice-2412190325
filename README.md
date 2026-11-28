@@ -386,3 +386,18 @@ bash scripts/week07/test.sh
 ```
 
 各服务测试使用 H2 和模拟 DiscoveryClient，不连接真实 Nacos 或 MySQL。本机为 JDK 25 时，脚本在各服务目录运行 `./mvnw test`；若本机仍是 JDK 21，则通过 Dockerfile 的 Temurin 25 构建阶段逐个运行测试，不启动 Nacos 或 MySQL。若 Maven Central 握手失败，可在本地 `.env` 中设置 `MAVEN_USE_PROXY=true`，沿用仓库已有的 `maven-settings.xml`。完整说明、运行结果和截图清单见 [Week07 作业记录](docs/homework/week-07/index.md)。真实截图保存至 `docs/homework/week-07/screenshots/`；真实凭据只放本地 `.env`，不得提交或截图。
+
+
+## Week08 服务通信与负载均衡
+
+第八周交付、实测证据和运行命令见 [作业索引](docs/homework/week-08/index.md)，调用链见 [服务通信文档](docs/service-communication.md)。课内选课工程位于 `course-practice/week-08`。
+
+
+## Week 10 配置管理
+
+复制 .env.example 为 .env，填写本地数据库密码、Nacos 密码及认证密钥。真实 .env 不得提交。
+
+通过 CONFIG_ENV 选择 dev、test 或 prod 环境，默认 dev。
+
+- [配置中心说明](docs/configuration.md)
+- [第十周实验报告](docs/homework/week-10/index.md)

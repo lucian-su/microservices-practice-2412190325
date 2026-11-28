@@ -15,3 +15,11 @@ spring:
 clients:
   connect-timeout-ms: 2000
   read-timeout-ms: 3000
+---
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+        import-check:
+          enabled: false

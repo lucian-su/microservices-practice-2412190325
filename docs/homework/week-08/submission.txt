@@ -1,0 +1,29 @@
+施晨煜 2412190325 第八周作业填写材料
+
+第一部分：1 A；2 A；3 A；4 B；5 A；6 B；7 A；8 A；9 A；10 A。
+
+第11题：
+座位号：请填写实际课堂座位号。
+代码截图：in-class/screenshots/11-feign-code.png
+运行截图：in-class/screenshots/12-course-flow.png
+
+第12题：
+GitHub完整链接：https://github.com/lucian-su/microservices-practice-2412190325
+注意：以下对应代码须先推送到该仓库，再提交作业系统；当前没有代为推送。
+
+1. 选择一个跨服务业务流程
+我选择桌游社成员报名活动。registration-service通过OpenFeign查询member-service确认成员状态，再调用activity-service预留活动名额，取得reservationId后保存本地报名。调用链、服务边界、接口路径与远程写入超时的一致性限制已记录在docs/service-communication.md。
+
+2. 使用OpenFeign
+报名服务已通过服务名调用成员、活动服务，配置连接与读取超时，禁用自动重试。下游不存在、业务冲突和服务不可用分别返回404、409、503 JSON。已用真实Java/Nacos/H2多进程流程验证正常调用和失败处理。
+截图：01-feign-code.png、02-registration-flow.png。
+
+3. 负载均衡验证
+compose.yaml配置两个member-service实例，分别映射宿主机8091和8094，共享成员数据库。真实E2E进行了8次报名，使用相同请求ID关联调用方日志与远端实例标识，确认Feign调用同时到达member-a、member-b。实测为Java/Nacos/H2，Docker/MySQL待Mac验证。
+截图：03-load-balancer.png。
+
+4. 测试
+六个工程共25项Maven测试通过，0失败、0错误、0跳过。根目录scripts/e2e-test.sh验证正常报名、重复409、稳定业务键幂等、双实例分发、成员服务停机503且本地报名数不增加、恢复201，以及活动服务停机时提示写结果可能未知。写超时不能等同远端没有执行。
+截图：04-failure-recovery.png、05-tests.png。
+
+证据说明：截图为实际终端截图，附原始日志；未伪造Docker/MySQL运行结果。课堂座位号、Mac Compose验证、GitHub推送和作业系统上传仍需本人环境完成。

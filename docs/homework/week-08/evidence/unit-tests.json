@@ -1,0 +1,58 @@
+[
+  {
+    "project": "services/member-service",
+    "name": "com.zjgsu.scy.member.MemberServiceTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "project": "services/activity-service",
+    "name": "com.zjgsu.scy.activity.ActivityServiceTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "project": "services/registration-service",
+    "name": "com.zjgsu.scy.registration.RegistrationServiceTest",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "project": "services/registration-service",
+    "name": "com.zjgsu.scy.registration.FeignHttpTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "project": "course-practice/week-08/user-service",
+    "name": "com.zjgsu.scy.course.service.StudentServiceTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "project": "course-practice/week-08/enrollment-service",
+    "name": "com.zjgsu.scy.course.service.EnrollmentServiceTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "project": "course-practice/week-08/catalog-service",
+    "name": "com.zjgsu.scy.course.service.CourseServiceTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+]

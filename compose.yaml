@@ -4,7 +4,7 @@ services:
     image: nacos/nacos-server:v3.2.4
     environment:
       MODE: standalone
-      NACOS_AUTH_ENABLE: "true"
+      NACOS_AUTH_ENABLE: 'true'
       NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:?Run scripts/week07/setup-env.sh}
       NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:-scyBoardgameServerIdentity}
       NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:?Run scripts/week07/setup-env.sh}
@@ -19,7 +19,11 @@ services:
     volumes:
     - nacos-data:/home/nacos/data
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8848/nacos/v3/admin/core/state/readiness"]
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://localhost:8848/nacos/v3/admin/core/state/readiness
       interval: 5s
       timeout: 5s
       retries: 60
@@ -49,7 +53,7 @@ services:
       retries: 30
       start_period: 40s
   member-service:
-    image: scy-member:week07
+    image: scy-member:week08
     build:
       args:
         MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
@@ -67,6 +71,7 @@ services:
       NACOS_PASSWORD: ${NACOS_PASSWORD:?Run scripts/week07/setup-env.sh}
       NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
       NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
+      INSTANCE_ID: member-a
     depends_on:
       nacos:
         condition: service_healthy
@@ -74,8 +79,18 @@ services:
         condition: service_healthy
     networks:
     - week07-network
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/8091
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
   activity-service:
-    image: scy-activity:week07
+    image: scy-activity:week08
     build:
       args:
         MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
@@ -93,6 +108,7 @@ services:
       NACOS_PASSWORD: ${NACOS_PASSWORD:?Run scripts/week07/setup-env.sh}
       NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
       NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
+      INSTANCE_ID: activity-a
     depends_on:
       nacos:
         condition: service_healthy
@@ -100,8 +116,18 @@ services:
         condition: service_healthy
     networks:
     - week07-network
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/8092
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
   registration-service:
-    image: scy-registration:week07
+    image: scy-registration:week08
     build:
       args:
         MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
@@ -119,6 +145,10 @@ services:
       NACOS_PASSWORD: ${NACOS_PASSWORD:?Run scripts/week07/setup-env.sh}
       NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
       NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
+      INSTANCE_ID: registration-a
+      CONFIG_ENV: ${CONFIG_ENV:-dev}
+      HTTP_CONNECT_TIMEOUT_MS: ${HTTP_CONNECT_TIMEOUT_MS:-2000}
+      HTTP_READ_TIMEOUT_MS: ${HTTP_READ_TIMEOUT_MS:-3000}
     depends_on:
       nacos:
         condition: service_healthy
@@ -126,6 +156,53 @@ services:
         condition: service_healthy
     networks:
     - week07-network
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/8093
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
+  member-service-2:
+    image: scy-member:week08
+    build:
+      args:
+        MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
+      context: ./services/member-service
+    ports:
+    - 127.0.0.1:8094:8091
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/members_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+      DB_USER: member_app
+      DB_PASSWORD: ${W06_MEMBER_DB_PASSWORD:?Run setup-env.sh}
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m -Duser.home=/tmp
+      TZ: Asia/Shanghai
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?Run scripts/week07/setup-env.sh}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
+      INSTANCE_ID: member-b
+    depends_on:
+      nacos:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    networks:
+    - week07-network
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/8091
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
 volumes:
   nacos-data: null
   week06-data:

@@ -1,0 +1,15 @@
+{
+  "run": "w08-b0a939cbcd",
+  "runtime": "Docker Compose + Nacos + MySQL",
+  "started": "2026-11-15T20:00:10.392454+08:00",
+  "passed": true,
+  "instances": [
+    "member-a",
+    "member-b"
+  ],
+  "registrations": 8,
+  "duplicate": 409,
+  "member_down": 503,
+  "recovery": 201,
+  "activity_down": 503
+}

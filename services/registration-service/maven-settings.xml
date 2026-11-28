@@ -1,12 +1,9 @@
 <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
-  <proxies>
-    <proxy>
-      <id>local-clash</id>
-      <active>false</active>
-      <protocol>http</protocol>
-      <host>host.docker.internal</host>
-      <port>7897</port>
-      <nonProxyHosts>localhost|127.0.0.1</nonProxyHosts>
-    </proxy>
-  </proxies>
+  <mirrors>
+    <mirror>
+      <id>aliyun</id>
+      <mirrorOf>central</mirrorOf>
+      <url>https://maven.aliyun.com/repository/public</url>
+    </mirror>
+  </mirrors>
 </settings>

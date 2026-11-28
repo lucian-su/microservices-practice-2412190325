@@ -1,176 +1,75 @@
 package com.zjgsu.scy.registration;
-
+import com.zjgsu.scy.registration.client.*;
 import com.zjgsu.scy.registration.dto.RegistrationDtos.Create;
 import com.zjgsu.scy.registration.exception.ApiException;
 import com.zjgsu.scy.registration.repository.RegistrationRepository;
 import com.zjgsu.scy.registration.service.RegistrationService;
-import java.io.IOException;
-import java.util.List;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import feign.*;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.client.DefaultServiceInstance;
-import org.springframework.cloud.client.discovery.DiscoveryClient;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestTemplate;
-
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
-
+import static org.mockito.Mockito.*;
 @SpringBootTest
 class RegistrationServiceTest {
-
     @Autowired RegistrationService service;
     @Autowired RegistrationRepository repo;
-    @Autowired RestTemplate http;
-    @MockitoBean DiscoveryClient discovery;
-
-    MockRestServiceServer remote;
-
-    @BeforeEach
-    void prepare() {
-        repo.deleteAll();
-        remote = MockRestServiceServer.bindTo(http).build();
-        when(discovery.getInstances("member-service")).thenReturn(List.of(member("member-a")));
-        when(discovery.getInstances("activity-service")).thenReturn(List.of(activity("activity-a")));
+    @MockitoBean MemberClient members;
+    @MockitoBean ActivityClient activities;
+    @BeforeEach void prepare() { repo.deleteAll(); }
+    void member() { when(members.get(1L)).thenReturn(ResponseEntity.ok(new MemberClient.MemberView(1L,true))); }
+    void reserve() { when(activities.reserve(eq(2L),any())).thenReturn(ResponseEntity.ok(new ActivityClient.ReservationView(3L,2L))); }
+    FeignException error(int status) {
+        var req = Request.create(Request.HttpMethod.POST,"http://activity-service/api",Map.of(),new byte[0],StandardCharsets.UTF_8,null);
+        return FeignException.errorStatus("reserve",Response.builder().request(req).status(status).reason("test").headers(Map.of()).build());
     }
-
-    @AfterEach
-    void verify() {
-        remote.verify();
+    @Test void normalFlowUsesStableBusinessKey() {
+        member();reserve();assertEquals(3L,service.create(new Create(1L,2L)).reservationId());
+        assertEquals(1,repo.count());verify(activities).reserve(2L,new ActivityClient.Reserve("2:1"));
     }
-
-    private DefaultServiceInstance member(String host) {
-        return new DefaultServiceInstance("member-1", "member-service", host, 8091, false);
+    @Test void duplicateNeverRepeatsRemoteWrite() {
+        member();reserve();service.create(new Create(1L,2L));
+        assertEquals(409,assertThrows(ApiException.class,()->service.create(new Create(1L,2L))).status);
+        verify(activities,times(1)).reserve(eq(2L),any());assertEquals(1,repo.count());
     }
-
-    private DefaultServiceInstance activity(String host) {
-        return new DefaultServiceInstance("activity-1", "activity-service", host, 8092, false);
+    @Test void missingMemberDoesNotReserveOrSave() {
+        when(members.get(1L)).thenThrow(error(404));
+        assertEquals(404,assertThrows(ApiException.class,()->service.create(new Create(1L,2L))).status);
+        verifyNoInteractions(activities);assertEquals(0,repo.count());
     }
-
-    private void expectMember(long id) {
-        remote.expect(requestTo("http://member-a:8091/api/members/" + id))
-                .andExpect(method(HttpMethod.GET))
-                .andRespond(withSuccess(
-                        "{\"id\":" + id + ",\"active\":true}", MediaType.APPLICATION_JSON));
+    @Test void inactiveMemberDoesNotReserve() {
+        when(members.get(1L)).thenReturn(ResponseEntity.ok(new MemberClient.MemberView(1L,false)));
+        assertEquals(409,assertThrows(ApiException.class,()->service.create(new Create(1L,2L))).status);
+        verifyNoInteractions(activities);assertEquals(0,repo.count());
     }
-
-    private void expectReservation(long memberId, long activityId, long reservationId, String host) {
-        remote.expect(requestTo("http://" + host + ":8092/api/activities/" + activityId + "/reservations"))
-                .andExpect(method(HttpMethod.POST))
-                .andExpect(content().json("{\"requestKey\":\"" + activityId + ":" + memberId + "\"}"))
-                .andRespond(withSuccess(
-                        "{\"reservationId\":" + reservationId + ",\"activityId\":" + activityId + "}",
-                        MediaType.APPLICATION_JSON));
+    @Test void memberDownReturns503WithoutSaving() {
+        when(members.get(1L)).thenThrow(error(503));
+        assertEquals(503,assertThrows(ApiException.class,()->service.create(new Create(1L,2L))).status);
+        verifyNoInteractions(activities);assertEquals(0,repo.count());
     }
-
-    @Test
-    void registersAfterRemoteValidationUsingDiscoveredAddresses() {
-        expectMember(1);
-        expectReservation(1, 2, 3, "activity-a");
-
-        var view = service.create(new Create(1L, 2L));
-
-        assertEquals(3L, view.reservationId());
-        assertEquals(1, repo.count());
+    @Test void fullActivityReturns409WithoutSaving() {
+        member();when(activities.reserve(eq(2L),any())).thenThrow(error(409));
+        assertEquals(409,assertThrows(ApiException.class,()->service.create(new Create(1L,2L))).status);
+        assertEquals(0,repo.count());
     }
-
-    @Test
-    void missingMemberDoesNotWrite() {
-        remote.expect(requestTo("http://member-a:8091/api/members/1"))
-                .andRespond(withStatus(HttpStatus.NOT_FOUND));
-
-        assertEquals(404, assertThrows(ApiException.class,
-                () -> service.create(new Create(1L, 2L))).status);
-        assertEquals(0, repo.count());
+    @Test void missingActivityReturns404WithoutSaving() {
+        member();when(activities.reserve(eq(2L),any())).thenThrow(error(404));
+        assertEquals(404,assertThrows(ApiException.class,()->service.create(new Create(1L,2L))).status);
+        assertEquals(0,repo.count());
     }
-
-    @Test
-    void unavailableMemberDoesNotWrite() {
-        remote.expect(requestTo("http://member-a:8091/api/members/1"))
-                .andRespond(request -> { throw new IOException("connection refused"); });
-
-        assertEquals(503, assertThrows(ApiException.class,
-                () -> service.create(new Create(1L, 2L))).status);
-        assertEquals(0, repo.count());
+    @Test void uncertainRemoteWriteIsNotReportedAsSuccessOrRetried() {
+        member();when(activities.reserve(eq(2L),any())).thenThrow(error(504));
+        var ex=assertThrows(ApiException.class,()->service.create(new Create(1L,2L)));
+        assertEquals(503,ex.status);assertTrue(ex.getMessage().contains("结果可能未知"));
+        verify(activities,times(1)).reserve(eq(2L),any());assertEquals(0,repo.count());
     }
-
-    @Test
-    void missingActivityDoesNotWrite() {
-        expectMember(1);
-        remote.expect(requestTo("http://activity-a:8092/api/activities/2/reservations"))
-                .andRespond(withStatus(HttpStatus.NOT_FOUND));
-
-        assertEquals(404, assertThrows(ApiException.class,
-                () -> service.create(new Create(1L, 2L))).status);
-        assertEquals(0, repo.count());
-    }
-
-    @Test
-    void fullActivityDoesNotWrite() {
-        expectMember(1);
-        remote.expect(requestTo("http://activity-a:8092/api/activities/2/reservations"))
-                .andRespond(withStatus(HttpStatus.CONFLICT));
-
-        assertEquals(409, assertThrows(ApiException.class,
-                () -> service.create(new Create(1L, 2L))).status);
-        assertEquals(0, repo.count());
-    }
-
-    @Test
-    void duplicateDoesNotCallRemoteAgain() {
-        expectMember(1);
-        expectReservation(1, 2, 3, "activity-a");
-        service.create(new Create(1L, 2L));
-
-        assertEquals(409, assertThrows(ApiException.class,
-                () -> service.create(new Create(1L, 2L))).status);
-        assertEquals(1, repo.count());
-    }
-
-    @Test
-    void emptyMemberInstancesReturn503WithoutWriting() {
-        when(discovery.getInstances("member-service")).thenReturn(List.of());
-
-        assertEquals(503, assertThrows(ApiException.class,
-                () -> service.create(new Create(1L, 2L))).status);
-        assertEquals(0, repo.count());
-    }
-
-    @Test
-    void emptyActivityInstancesReturn503WithoutWriting() {
-        expectMember(1);
-        when(discovery.getInstances("activity-service")).thenReturn(List.of());
-
-        assertEquals(503, assertThrows(ApiException.class,
-                () -> service.create(new Create(1L, 2L))).status);
-        assertEquals(0, repo.count());
-    }
-
-    @Test
-    void resolvesCurrentInstanceOnEveryBusinessOperation() {
-        when(discovery.getInstances("member-service")).thenReturn(
-                List.of(member("member-a")), List.of(member("member-b")));
-        when(discovery.getInstances("activity-service")).thenReturn(
-                List.of(activity("activity-a")), List.of(activity("activity-b")));
-
-        expectMember(11);
-        expectReservation(11, 21, 31, "activity-a");
-        remote.expect(requestTo("http://member-b:8091/api/members/12"))
-                .andExpect(method(HttpMethod.GET))
-                .andRespond(withSuccess("{\"id\":12,\"active\":true}", MediaType.APPLICATION_JSON));
-        expectReservation(12, 22, 32, "activity-b");
-
-        assertEquals(31L, service.create(new Create(11L, 21L)).reservationId());
-        assertEquals(32L, service.create(new Create(12L, 22L)).reservationId());
-        assertEquals(2, repo.count());
+    @Test void invalidReservationDoesNotSave() {
+        member();when(activities.reserve(eq(2L),any())).thenReturn(ResponseEntity.ok(new ActivityClient.ReservationView(3L,99L)));
+        assertEquals(503,assertThrows(ApiException.class,()->service.create(new Create(1L,2L))).status);
+        assertEquals(0,repo.count());
     }
 }

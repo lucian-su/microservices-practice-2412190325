@@ -1,0 +1,12 @@
+POST /api/students HTTP 201 {"id": "36a7efa9-7330-41cd-a587-832c3df51b66", "studentNumber": "w08-010845d0", "name": "Shi Chenyu", "major": "Computer Science"}
+POST /api/courses HTTP 201 {"id": "3651749d-7d18-44ae-8ee8-ef2c9a92ea02", "code": "w08-010845d0", "title": "Week08 Feign", "instructor": {"id": "T1", "name": "Teacher", "email": "teacher@example.com"}, "schedule": {"dayOfWeek": "MONDAY", "startTime": "08:00:00", "endTime": "09:30:00"}, "capacity": 10, "enrolled": 0}
+POST /api/enrollments HTTP 201 {"id": "cb840c24-448e-4929-a89a-9591a706608f", "studentId": "36a7efa9-7330-41cd-a587-832c3df51b66", "courseId": "3651749d-7d18-44ae-8ee8-ef2c9a92ea02", "enrolledAt": "2026-11-10T16:27:31.462308368", "status": "ACTIVE"}
+GET /api/courses/3651749d-7d18-44ae-8ee8-ef2c9a92ea02 HTTP 200 {"id": "3651749d-7d18-44ae-8ee8-ef2c9a92ea02", "code": "w08-010845d0", "title": "Week08 Feign", "instructor": {"id": "T1", "name": "Teacher", "email": "teacher@example.com"}, "schedule": {"dayOfWeek": "MONDAY", "startTime": "08:00:00", "endTime": "09:30:00"}, "capacity": 10, "enrolled": 1}
+DELETE /api/enrollments/cb840c24-448e-4929-a89a-9591a706608f HTTP 204 null
+GET /api/courses/3651749d-7d18-44ae-8ee8-ef2c9a92ea02 HTTP 200 {"id": "3651749d-7d18-44ae-8ee8-ef2c9a92ea02", "code": "w08-010845d0", "title": "Week08 Feign", "instructor": {"id": "T1", "name": "Teacher", "email": "teacher@example.com"}, "schedule": {"dayOfWeek": "MONDAY", "startTime": "08:00:00", "endTime": "09:30:00"}, "capacity": 10, "enrolled": 0}
+FEIGN ENROLL/WITHDRAW PASS: seats 0 -> 1 -> 0
+POST /api/enrollments HTTP 503 {"detail": "Dependent service unavailable; timed-out seat writes may already have completed; no automatic retry", "instance": "/api/enrollments", "status": 503, "title": "Service Unavailable"}
+GET /api/enrollments/student/36a7efa9-7330-41cd-a587-832c3df51b66 HTTP 200 []
+GET /api/courses/3651749d-7d18-44ae-8ee8-ef2c9a92ea02 HTTP 200 {"id": "3651749d-7d18-44ae-8ee8-ef2c9a92ea02", "code": "w08-010845d0", "title": "Week08 Feign", "instructor": {"id": "T1", "name": "Teacher", "email": "teacher@example.com"}, "schedule": {"dayOfWeek": "MONDAY", "startTime": "08:00:00", "endTime": "09:30:00"}, "capacity": 10, "enrolled": 0}
+DEPENDENCY DOWN PASS: HTTP503; no enrollment; no seat consumed
+CLASSROOM E2E PASS

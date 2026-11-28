@@ -1,0 +1,4 @@
+boardgame:
+  registration:
+    environment: test
+    warning-threshold: 0.6

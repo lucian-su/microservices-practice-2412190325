@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.zjgsu.scy.course.service.EnrollmentServiceTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.92 s -- in com.zjgsu.scy.course.service.EnrollmentServiceTest

@@ -1,0 +1,29 @@
+Week08 / 2412190325 / Shi Chenyu / Docker Compose + Nacos + MySQL
+HEALTH: four service processes UP
+REGISTER HTTP 201 member=9 reservation=8 trace=w08-b0a939cbcd-lb-0
+REGISTER HTTP 201 member=10 reservation=9 trace=w08-b0a939cbcd-lb-1
+REGISTER HTTP 201 member=11 reservation=10 trace=w08-b0a939cbcd-lb-2
+REGISTER HTTP 201 member=12 reservation=11 trace=w08-b0a939cbcd-lb-3
+REGISTER HTTP 201 member=13 reservation=12 trace=w08-b0a939cbcd-lb-4
+REGISTER HTTP 201 member=14 reservation=13 trace=w08-b0a939cbcd-lb-5
+REGISTER HTTP 201 member=15 reservation=14 trace=w08-b0a939cbcd-lb-6
+REGISTER HTTP 201 member=16 reservation=15 trace=w08-b0a939cbcd-lb-7
+LOAD BALANCING: actual Feign calls reached ['member-a', 'member-b']
+registration-service-1  | 2026-11-15T20:00:12.315+08:00  INFO 1 --- [registration-service] [nio-8093-exec-5] c.z.s.r.client.BusinessClients           : FEIGN member-service member=9 instance=member-a trace=w08-b0a939cbcd-lb-0
+registration-service-1  | 2026-11-15T20:00:12.550+08:00  INFO 1 --- [registration-service] [nio-8093-exec-6] c.z.s.r.client.BusinessClients           : FEIGN member-service member=10 instance=member-b trace=w08-b0a939cbcd-lb-1
+registration-service-1  | 2026-11-15T20:00:12.581+08:00  INFO 1 --- [registration-service] [nio-8093-exec-7] c.z.s.r.client.BusinessClients           : FEIGN member-service member=11 instance=member-a trace=w08-b0a939cbcd-lb-2
+registration-service-1  | 2026-11-15T20:00:12.610+08:00  INFO 1 --- [registration-service] [nio-8093-exec-8] c.z.s.r.client.BusinessClients           : FEIGN member-service member=12 instance=member-b trace=w08-b0a939cbcd-lb-3
+registration-service-1  | 2026-11-15T20:00:12.662+08:00  INFO 1 --- [registration-service] [nio-8093-exec-9] c.z.s.r.client.BusinessClients           : FEIGN member-service member=13 instance=member-a trace=w08-b0a939cbcd-lb-4
+registration-service-1  | 2026-11-15T20:00:12.695+08:00  INFO 1 --- [registration-service] [io-8093-exec-10] c.z.s.r.client.BusinessClients           : FEIGN member-service member=14 instance=member-b trace=w08-b0a939cbcd-lb-5
+registration-service-1  | 2026-11-15T20:00:12.721+08:00  INFO 1 --- [registration-service] [nio-8093-exec-1] c.z.s.r.client.BusinessClients           : FEIGN member-service member=15 instance=member-a trace=w08-b0a939cbcd-lb-6
+registration-service-1  | 2026-11-15T20:00:12.753+08:00  INFO 1 --- [registration-service] [nio-8093-exec-2] c.z.s.r.client.BusinessClients           : FEIGN member-service member=16 instance=member-b trace=w08-b0a939cbcd-lb-7
+DUPLICATE HTTP 409; same reservation key reuses ID; reserved remains 8
+MEMBER DOWN HTTP 503 {"message": "成员服务不可用或请求超时，未新增本地报名", "status": 503}
+MEMBER DOWN HTTP 503 {"message": "成员服务不可用或请求超时，未新增本地报名", "status": 503}
+MEMBER DOWN HTTP 503 {"message": "成员服务不可用或请求超时，未新增本地报名", "status": 503}
+MEMBER DOWN HTTP 503 {"message": "成员服务不可用或请求超时，未新增本地报名", "status": 503}
+MEMBER DOWN HTTP 503 {"message": "成员服务不可用或请求超时，未新增本地报名", "status": 503}
+FAILURE CHECK: local registration count unchanged; no remote seat occupied
+RECOVERY HTTP 201 {"id": 16, "memberId": 17, "activityId": 5, "reservationId": 16, "registeredAt": "2026-11-15T20:00:55"}
+ACTIVITY DOWN HTTP 503 {"message": "活动服务不可用或请求超时，未新增本地报名；远端写入结果可能未知，请使用同一业务键核对，勿更换业务键盲目重试", "status": 503}
+E2E PASS: Feign / both instances / duplicate / outage / recovery / uncertain write

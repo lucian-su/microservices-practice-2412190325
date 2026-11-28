@@ -1,0 +1,4 @@
+boardgame:
+  registration:
+    environment: prod
+    warning-threshold: 0.9
