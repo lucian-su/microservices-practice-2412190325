@@ -59,9 +59,8 @@ services:
         MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
       context: ./services/member-service
     ports:
-    - 127.0.0.1:8091:8091
+    - 127.0.0.1:8091:8081
     environment:
-      SERVER_PORT: "8091"
       DB_URL: jdbc:mysql://mysql:3306/members_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: member_app
       DB_PASSWORD: ${W06_MEMBER_DB_PASSWORD:?Run setup-env.sh}
@@ -85,7 +84,7 @@ services:
       - CMD
       - bash
       - -c
-      - exec 3<>/dev/tcp/127.0.0.1/8091
+      - exec 3<>/dev/tcp/127.0.0.1/8081
       interval: 5s
       timeout: 3s
       retries: 60
@@ -97,9 +96,8 @@ services:
         MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
       context: ./services/activity-service
     ports:
-    - 127.0.0.1:8092:8092
+    - 127.0.0.1:8092:8082
     environment:
-      SERVER_PORT: "8092"
       DB_URL: jdbc:mysql://mysql:3306/activities_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: activity_app
       DB_PASSWORD: ${W06_ACTIVITY_DB_PASSWORD:?Run setup-env.sh}
@@ -123,7 +121,7 @@ services:
       - CMD
       - bash
       - -c
-      - exec 3<>/dev/tcp/127.0.0.1/8092
+      - exec 3<>/dev/tcp/127.0.0.1/8082
       interval: 5s
       timeout: 3s
       retries: 60
@@ -137,7 +135,6 @@ services:
     ports:
     - 127.0.0.1:8093:8093
     environment:
-      SERVER_PORT: "8093"
       DB_URL: jdbc:mysql://mysql:3306/registrations_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: registration_app
       DB_PASSWORD: ${W06_REGISTRATION_DB_PASSWORD:?Run setup-env.sh}
@@ -149,6 +146,10 @@ services:
       NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
       NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
       INSTANCE_ID: registration-a
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:?Run scripts/week07/setup-env.sh}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Run scripts/week07/setup-env.sh}
       CONFIG_ENV: ${CONFIG_ENV:-dev}
       HTTP_CONNECT_TIMEOUT_MS: ${HTTP_CONNECT_TIMEOUT_MS:-2000}
       HTTP_READ_TIMEOUT_MS: ${HTTP_READ_TIMEOUT_MS:-3000}
@@ -156,6 +157,8 @@ services:
       nacos:
         condition: service_healthy
       mysql:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     networks:
     - week07-network
@@ -176,9 +179,8 @@ services:
         MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
       context: ./services/member-service
     ports:
-    - 127.0.0.1:8094:8091
+    - 127.0.0.1:8094:8081
     environment:
-      SERVER_PORT: "8091"
       DB_URL: jdbc:mysql://mysql:3306/members_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
       DB_USER: member_app
       DB_PASSWORD: ${W06_MEMBER_DB_PASSWORD:?Run setup-env.sh}
@@ -202,13 +204,87 @@ services:
       - CMD
       - bash
       - -c
-      - exec 3<>/dev/tcp/127.0.0.1/8091
+      - exec 3<>/dev/tcp/127.0.0.1/8081
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 30s
+  rabbitmq:
+    image: rabbitmq:4.3.6-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Run scripts/week07/setup-env.sh}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Run scripts/week07/setup-env.sh}
+    ports:
+      - 127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      - week07-network
+
+  notification-db-init:
+    image: mysql:8.4.11
+    environment:
+      MYSQL_ROOT_PASSWORD: ${W06_MYSQL_ROOT_PASSWORD:?Run scripts/week06/setup-env.sh}
+      W06_NOTIFICATION_DB_PASSWORD: ${W06_NOTIFICATION_DB_PASSWORD:?Run scripts/week06/setup-env.sh}
+    volumes:
+      - ./scripts/week11/init-notification-db.sh:/scripts/init-notification-db.sh:ro
+    entrypoint: [bash, /scripts/init-notification-db.sh]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - week07-network
+
+  notification-service:
+    image: scy-notification:week11
+    build:
+      args:
+        MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
+      context: ./services/notification-service
+    ports:
+      - 127.0.0.1:8095:8095
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/notifications_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+      DB_USER: notification_app
+      DB_PASSWORD: ${W06_NOTIFICATION_DB_PASSWORD:?Run scripts/week06/setup-env.sh}
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m -Duser.home=/tmp
+      TZ: Asia/Shanghai
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?Run scripts/week07/setup-env.sh}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:?Run scripts/week07/setup-env.sh}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Run scripts/week07/setup-env.sh}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      notification-db-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    networks:
+      - week07-network
+    healthcheck:
+      test: [CMD, bash, -c, "exec 3<>/dev/tcp/127.0.0.1/8095"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
+
 volumes:
   nacos-data: null
+  rabbitmq-data:
   week06-data:
     name: scy-boardgame-week06_week06-data
 networks:

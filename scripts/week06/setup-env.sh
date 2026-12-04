@@ -19,6 +19,7 @@ keys = [
     'W06_MEMBER_DB_PASSWORD',
     'W06_ACTIVITY_DB_PASSWORD',
     'W06_REGISTRATION_DB_PASSWORD',
+    'W06_NOTIFICATION_DB_PASSWORD',
 ]
 for key in keys:
     if not values.get(key) or values[key].startswith('replace_'):

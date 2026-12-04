@@ -32,10 +32,13 @@ defaults = {
     'HTTP_CONNECT_TIMEOUT_MS': '2000',
     'HTTP_READ_TIMEOUT_MS': '3000',
     'MAVEN_USE_PROXY': 'false',
+    'RABBITMQ_USER': 'boardgame',
+    'RABBITMQ_PASSWORD': secrets.token_hex(20),
+    'RABBITMQ_MANAGEMENT_PORT': '15672',
 }
 for key, default in defaults.items():
     current = values.get(key, '')
-    if not current or current.startswith('replace-') or current == 'GENERATE_WITH_SETUP_SCRIPT':
+    if not current or current.startswith(('replace-', 'replace_')) or current == 'GENERATE_WITH_SETUP_SCRIPT':
         values[key] = default
 
 # Retain unrelated existing entries and update/add only Week 07 keys.

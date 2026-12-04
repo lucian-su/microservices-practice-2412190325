@@ -401,3 +401,8 @@ bash scripts/week07/test.sh
 
 - [配置中心说明](docs/configuration.md)
 - [第十周实验报告](docs/homework/week-10/index.md)
+
+
+## Week 11：RabbitMQ 异步消息
+
+本周在原有三服务架构上新增 `notification-service`，通过 `RegistrationCreated` 领域事件实现报名成功后的异步通知。设计与验证说明见 `docs/messaging.md`，作业记录见 `docs/homework/week-11/index.md`。
