@@ -1,0 +1,66 @@
+services:
+  boardgame-db-init:
+    image: mysql:8.4.11
+    environment:
+      MYSQL_ROOT_PASSWORD: ${W06_MYSQL_ROOT_PASSWORD:?Missing root password}
+      W06_BOARDGAME_DB_PASSWORD: ${W06_BOARDGAME_DB_PASSWORD:?Missing boardgame password}
+    volumes:
+      - ./scripts/final/init-boardgame-db.sh:/scripts/init-boardgame-db.sh:ro
+    entrypoint: [bash, /scripts/init-boardgame-db.sh]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - week07-network
+
+  boardgame-service:
+    image: scy-boardgame-assets:final
+    build:
+      context: ./services/boardgame-service
+      args:
+        MAVEN_USE_PROXY: ${MAVEN_USE_PROXY:-false}
+    ports:
+      - "127.0.0.1:8096:8096"
+    environment:
+      SERVER_PORT: 8096
+      DB_URL: jdbc:mysql://mysql:3306/boardgames_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+      DB_USER: boardgame_app
+      DB_PASSWORD: ${W06_BOARDGAME_DB_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m -Duser.home=/tmp"
+      TZ: Asia/Shanghai
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: ${NACOS_PASSWORD}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-BOARDGAME_GROUP}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      boardgame-db-init:
+        condition: service_completed_successfully
+    networks:
+      - week07-network
+    healthcheck:
+      test: [CMD, bash, -c, "exec 3<>/dev/tcp/127.0.0.1/8096"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
+
+  gateway-service:
+    environment:
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_1_ID: activities
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_1_URI: "lb://activity-service"
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_1_PREDICATES_0: "Path=/api/activities,/api/activities/**"
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_2_ID: registrations
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_2_URI: "lb://registration-service"
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_2_PREDICATES_0: "Path=/api/registrations,/api/registrations/**"
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_3_ID: notifications
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_3_URI: "lb://notification-service"
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_3_PREDICATES_0: "Path=/api/notifications,/api/notifications/**"
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_4_ID: boardgames
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_4_URI: "lb://boardgame-service"
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_4_PREDICATES_0: "Path=/api/boardgames,/api/boardgames/**"
